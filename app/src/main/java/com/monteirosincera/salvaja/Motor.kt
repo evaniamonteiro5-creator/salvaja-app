@@ -3,6 +3,7 @@ package com.monteirosincera.salvaja
 import android.content.Context
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -11,16 +12,36 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
 
-data class Opcao(val id: String, val rotulo: String, val audio: Boolean, val tamanho: Long = 0)
+/** Uma opção da janela "Baixar vídeo como". */
+data class Opcao(val id: String, val rotulo: String, val audio: Boolean)
 
+object Opcoes {
+    val M4A = Opcao("m4a", "Rápido", audio = true)
+    val MP3 = Opcao("mp3", "MP3 clássico", audio = true)
+    val V360 = Opcao("360", "Rápido (360p)", audio = false)
+    val V720 = Opcao("720", "Alta qualidade (720p)", audio = false)
+    val MAIS = listOf(
+        Opcao("1080", "Full HD (1080p)", false),
+        Opcao("1440", "2K (1440p)", false),
+        Opcao("2160", "4K (2160p)", false),
+        Opcao("480", "480p", false),
+        Opcao("240", "Econômico (240p)", false),
+    )
+    val MUSICA = listOf(M4A, MP3)
+    val VIDEO = listOf(V360, V720)
+}
+
+/** Informações do vídeo (buscadas em segundo plano só para mostrar os tamanhos). */
 data class InfoVideo(
     val url: String,
     val titulo: String,
-    val autor: String,
     val capa: String?,
-    val duracao: Int,
-    val opcoes: List<Opcao>,
+    val duracao: Long,
+    val alturaMax: Int,
+    val tamanhos: Map<String, Long>,
 )
 
 /** Motor de download: yt-dlp + ffmpeg rodando dentro do próprio celular. */
@@ -30,11 +51,12 @@ object Motor {
     val pronto: StateFlow<Boolean> = _pronto
     @Volatile var erroInicio: String? = null
         private set
-
-    private val QUALIDADES = listOf(2160, 1440, 1080, 720, 480, 360, 240)
+    private var pastaCache: File? = null
+    val caminhoCache: String? get() = pastaCache?.absolutePath
 
     fun iniciar(ctx: Context) {
         val app = ctx.applicationContext
+        pastaCache = File(app.filesDir, "ytdlp-cache").apply { mkdirs() }
         escopo.launch {
             try {
                 YoutubeDL.getInstance().init(app)
@@ -45,6 +67,16 @@ object Motor {
                 erroInicio = e.message ?: e.toString()
             }
         }
+    }
+
+    /** Opções comuns. O cache guarda dados do YouTube entre um vídeo e outro (fica bem mais rápido). */
+    fun basico(req: YoutubeDLRequest): YoutubeDLRequest = req.apply {
+        pastaCache?.let { addOption("--cache-dir", it.absolutePath) }
+        addOption("--no-playlist")
+        addOption("--no-warnings")
+        addOption("--socket-timeout", "20")
+        addOption("--retries", "5")
+        addOption("--fragment-retries", "5")
     }
 
     /** Os sites mudam sempre; o yt-dlp é atualizado no máximo 1x por dia. */
@@ -63,43 +95,71 @@ object Motor {
         pronto.first { it }
     }
 
+    private val cacheInfo = HashMap<String, InfoVideo>()
+
+    private data class Fmt(
+        val id: String, val altura: Int, val video: Boolean, val audio: Boolean,
+        val ext: String, val tam: Long, val tbr: Double,
+    )
+
     suspend fun info(url: String): InfoVideo = withContext(Dispatchers.IO) {
+        cacheInfo[url]?.let { return@withContext it }
         aguardar()
-        val i = YoutubeDL.getInstance().getInfo(url)
-        val formatos = i.formats ?: arrayListOf()
-        val alturas = formatos
-            .filter { (it.vcodec ?: "none") != "none" && it.height > 0 }
-            .map { it.height }
-            .toSet()
-        val maior = alturas.maxOrNull() ?: 0
-        val opcoes = mutableListOf<Opcao>()
-        for (q in QUALIDADES) {
-            if (q <= maior && alturas.any { it >= q }) {
-                val rotulo = when (q) { 2160 -> "4K"; 1440 -> "2K"; else -> "${q}p" }
-                opcoes += Opcao(q.toString(), rotulo, audio = false)
-            }
+        val req = basico(YoutubeDLRequest(url)).apply { addOption("-J") }
+        val j = JSONObject(YoutubeDL.getInstance().execute(req).out)
+        val formatos = j.optJSONArray("formats")
+        val lista = mutableListOf<Fmt>()
+        if (formatos != null) for (k in 0 until formatos.length()) {
+            val f = formatos.optJSONObject(k) ?: continue
+            val vc = f.optString("vcodec", "none")
+            val ac = f.optString("acodec", "none")
+            val tam = f.optLong("filesize", 0).takeIf { it > 0 } ?: f.optLong("filesize_approx", 0)
+            lista += Fmt(
+                f.optString("format_id"), f.optInt("height", 0),
+                vc != "none" && vc.isNotBlank(), ac != "none" && ac.isNotBlank(),
+                f.optString("ext"), tam, f.optDouble("tbr", 0.0),
+            )
         }
-        if (opcoes.isEmpty()) opcoes += Opcao("melhor", "Melhor qualidade", audio = false)
-        opcoes += Opcao("mp3", "MP3", audio = true)
+        val audios = lista.filter { it.audio && !it.video }.sortedByDescending { it.tbr }
+        val tamAudio = (audios.firstOrNull { it.ext == "m4a" } ?: audios.firstOrNull())?.tam ?: 0
+        fun tamVideo(h: Int): Long {
+            val v = lista.filter { it.video && !it.audio && it.altura in 1..h }
+                .sortedWith(compareByDescending<Fmt> { it.altura }.thenByDescending { it.ext == "mp4" }.thenByDescending { it.tbr })
+                .firstOrNull() ?: return 0
+            return if (v.tam > 0) v.tam + tamAudio else 0
+        }
+        val tamanhos = HashMap<String, Long>()
+        tamanhos["m4a"] = tamAudio
+        tamanhos["mp3"] = if (tamAudio > 0) (tamAudio * 1.1).toLong() else 0
+        listOf(240, 360, 480, 720, 1080, 1440, 2160).forEach { tamanhos[it.toString()] = tamVideo(it) }
+        lista.firstOrNull { it.id == "18" }?.tam?.takeIf { it > 0 }?.let { tamanhos["360"] = it }
+
         InfoVideo(
             url = url,
-            titulo = i.title ?: "Vídeo",
-            autor = i.uploader ?: "",
-            capa = i.thumbnail,
-            duracao = i.duration,
-            opcoes = opcoes,
-        )
+            titulo = j.optString("title", "Vídeo"),
+            capa = j.optString("thumbnail").ifBlank { null },
+            duracao = j.optDouble("duration", 0.0).toLong(),
+            alturaMax = lista.filter { it.video }.maxOfOrNull { it.altura } ?: 0,
+            tamanhos = tamanhos,
+        ).also { cacheInfo[url] = it }
+    }
+
+    /** Linha principal do erro (para mostrar como "detalhe"). */
+    fun detalhe(e: Throwable): String {
+        val linhas = (e.message ?: e.toString()).lines().map { it.trim() }.filter { it.isNotBlank() }
+        return (linhas.lastOrNull { it.startsWith("ERROR") } ?: linhas.lastOrNull() ?: "").take(250)
     }
 
     fun mensagemAmigavel(e: Throwable): String {
         val t = (e.message ?: "").lowercase()
         return when {
             "not a bot" in t || "confirm you" in t -> "O YouTube pediu verificação. Espere uns minutos e tente de novo."
-            "private" in t || "login" in t || "sign in" in t -> "Esse vídeo é privado ou pede login."
-            "unavailable" in t || "not available" in t || "404" in t -> "Vídeo não encontrado ou removido."
+            "private" in t || "sign in" in t -> "Esse vídeo é privado ou pede login."
+            "unavailable" in t || "not available" in t || "404" in t -> "Vídeo indisponível."
             "unsupported url" in t -> "Esse link não tem vídeo para baixar."
             "network" in t || "resolve" in t || "timed out" in t -> "Sem internet ou conexão fraca."
-            else -> "Não consegui pegar esse vídeo agora. Tente de novo."
+            "403" in t -> "O site bloqueou o download. Toque em tentar de novo."
+            else -> "Não consegui baixar esse vídeo."
         }
     }
 }

@@ -51,6 +51,7 @@ object Feed {
             addOption("--flat-playlist")
             addOption("--dump-single-json")
             addOption("--no-warnings")
+            Motor.caminhoCache?.let { addOption("--cache-dir", it) }
         }
         val resposta = YoutubeDL.getInstance().execute(pedido)
         val json = JSONObject(resposta.out)

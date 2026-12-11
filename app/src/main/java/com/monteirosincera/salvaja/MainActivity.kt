@@ -53,6 +53,7 @@ import com.monteirosincera.salvaja.ui.NavegadorTela
 import com.monteirosincera.salvaja.ui.EstadoNavegador
 import com.monteirosincera.salvaja.ui.MiniPlayer
 import com.monteirosincera.salvaja.ui.QualidadeSheet
+import com.monteirosincera.salvaja.ui.PedidoBaixar
 import com.monteirosincera.salvaja.ui.TemaSalvaJa
 
 class MainActivity : ComponentActivity() {
@@ -60,7 +61,7 @@ class MainActivity : ComponentActivity() {
     private var aba by mutableStateOf("baixar")
     private var pesquisando by mutableStateOf(false)
     private var navegadorAberto by mutableStateOf(false)
-    private var linkParaBaixar by mutableStateOf<String?>(null)
+    private var linkParaBaixar by mutableStateOf<PedidoBaixar?>(null)
     private var linkCopiado by mutableStateOf<String?>(null)
     private var ultimoCopiadoVisto: String? = null
     private val navegador = EstadoNavegador()
@@ -94,7 +95,7 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra(EXTRA_ABA)?.let { aba = it; navegadorAberto = false; pesquisando = false }
         if (i.action == Intent.ACTION_SEND) {
             val link = Sites.extrairLink(i.getStringExtra(Intent.EXTRA_TEXT))
-            if (link != null) linkParaBaixar = link
+            if (link != null) linkParaBaixar = PedidoBaixar(link)
             else Toast.makeText(this, "Não achei um link nisso que você compartilhou.", Toast.LENGTH_SHORT).show()
         }
     }
@@ -129,14 +130,14 @@ class MainActivity : ComponentActivity() {
         val baixando = itens.count { it.estado == Estado.FILA || it.estado == Estado.BAIXANDO }
 
         val abrirSite: (String) -> Unit = { navegador.abrir(it); navegadorAberto = true }
-        val baixarCard: (com.monteirosincera.salvaja.VideoCard) -> Unit = { linkParaBaixar = it.url }
+        val baixarCard: (com.monteirosincera.salvaja.VideoCard) -> Unit = { linkParaBaixar = PedidoBaixar(it.url, it.titulo, it.capa, it.duracao) }
 
         when {
-            navegadorAberto -> NavegadorTela(navegador, aoBaixar = { linkParaBaixar = it }, aoFechar = { navegadorAberto = false })
+            navegadorAberto -> NavegadorTela(navegador, aoBaixar = { linkParaBaixar = PedidoBaixar(it) }, aoFechar = { navegadorAberto = false })
             pesquisando -> PesquisaTela(
                 aoVoltar = { pesquisando = false },
                 aoBaixar = baixarCard,
-                aoBaixarLink = { linkParaBaixar = it },
+                aoBaixarLink = { linkParaBaixar = PedidoBaixar(it) },
                 aoAbrirSite = abrirSite,
             )
             else -> Scaffold(
@@ -153,7 +154,7 @@ class MainActivity : ComponentActivity() {
                                     Text(l, color = Cores.Suave, fontSize = 12.sp, maxLines = 1,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
-                                androidx.compose.material3.TextButton(onClick = { linkCopiado = null; linkParaBaixar = l }) {
+                                androidx.compose.material3.TextButton(onClick = { linkCopiado = null; linkParaBaixar = PedidoBaixar(l) }) {
                                     Text("Baixar", color = Cores.RoxoClaro, fontSize = 15.sp)
                                 }
                                 androidx.compose.material3.TextButton(onClick = { linkCopiado = null }) {
@@ -186,7 +187,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().padding(bottom = espaco.calculateBottomPadding())) {
                     when (aba) {
                         "reproduzir", "downloads", "musica" -> ReproduzirTela()
-                        "ferramentas" -> FerramentasTela(aoBaixarLink = { linkParaBaixar = it }, aoAbrirSite = abrirSite)
+                        "ferramentas" -> FerramentasTela(aoBaixarLink = { linkParaBaixar = PedidoBaixar(it) }, aoAbrirSite = abrirSite)
                         else -> BaixarTela(aoPesquisar = { pesquisando = true }, aoBaixar = baixarCard, aoAbrirSite = abrirSite)
                     }
                 }
@@ -214,17 +215,17 @@ class MainActivity : ComponentActivity() {
             )
         }
 
-        linkParaBaixar?.let { link ->
+        linkParaBaixar?.let { pedido ->
             QualidadeSheet(
-                link = link,
-                aoEscolher = { info, opcao ->
+                pedido = pedido,
+                aoEscolher = { titulo, capa, duracao, opcao ->
                     DownloadService.baixar(
                         this@MainActivity,
-                        DownloadItem(url = info.url, titulo = info.titulo, capa = info.capa,
+                        DownloadItem(url = pedido.url, titulo = titulo, capa = capa, duracao = duracao,
                             qualidade = opcao.id, rotulo = opcao.rotulo),
                     )
                     linkParaBaixar = null
-                    Toast.makeText(this@MainActivity, "Download iniciado ✔", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "Download iniciado ✔ Veja em Reproduzir", Toast.LENGTH_SHORT).show()
                 },
                 aoFechar = { linkParaBaixar = null },
             )

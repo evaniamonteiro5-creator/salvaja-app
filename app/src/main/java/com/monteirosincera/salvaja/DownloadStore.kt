@@ -24,9 +24,12 @@ data class DownloadItem(
     val uri: String? = null,
     val tamanho: Long = 0,
     val erro: String? = null,
+    val detalhe: String? = null,
+    val velocidade: String = "",
+    val duracao: Long = 0,
     val criadoEm: Long = System.currentTimeMillis(),
 ) {
-    val audio get() = qualidade == "mp3"
+    val audio get() = qualidade == "mp3" || qualidade == "m4a"
 }
 
 /** Lista de downloads guardada num arquivo do próprio app (nada vai para a internet). */
@@ -78,6 +81,7 @@ object DownloadStore {
         put("qualidade", i.qualidade); put("rotulo", i.rotulo); put("estado", i.estado.name)
         put("progresso", i.progresso.toDouble()); put("uri", i.uri ?: ""); put("tamanho", i.tamanho)
         put("erro", i.erro ?: ""); put("criadoEm", i.criadoEm)
+        put("detalhe", i.detalhe ?: ""); put("duracao", i.duracao)
     }
 
     private fun deJson(o: JSONObject) = DownloadItem(
@@ -93,5 +97,7 @@ object DownloadStore {
         tamanho = o.optLong("tamanho", 0),
         erro = o.optString("erro").ifBlank { null },
         criadoEm = o.optLong("criadoEm", 0),
+        detalhe = o.optString("detalhe").ifBlank { null },
+        duracao = o.optLong("duracao", 0),
     )
 }

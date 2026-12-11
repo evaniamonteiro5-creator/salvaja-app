@@ -1,32 +1,37 @@
 package com.monteirosincera.salvaja.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,114 +39,128 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.monteirosincera.salvaja.Anuncios
 import com.monteirosincera.salvaja.EspacoAnuncio
 import com.monteirosincera.salvaja.InfoVideo
 import com.monteirosincera.salvaja.Motor
 import com.monteirosincera.salvaja.Opcao
+import com.monteirosincera.salvaja.Opcoes
 import com.monteirosincera.salvaja.R
 
-/** Janela que sobe de baixo para escolher a qualidade (igual ao SnapTube). */
+/** O que foi pedido para baixar (título e capa já vêm da lista, quando tem). */
+data class PedidoBaixar(val url: String, val titulo: String? = null, val capa: String? = null, val duracao: Long = 0)
+
+/**
+ * Janela "Baixar vídeo como" (igual ao SnapTube): abre na hora, sem tela de "buscando".
+ * Os tamanhos em MB aparecem sozinhos quando ficam prontos.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFechar: () -> Unit) {
+fun QualidadeSheet(
+    pedido: PedidoBaixar,
+    aoEscolher: (titulo: String, capa: String?, duracao: Long, opcao: Opcao) -> Unit,
+    aoFechar: () -> Unit,
+) {
     val folha = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var info by remember(link) { mutableStateOf<InfoVideo?>(null) }
-    var erro by remember(link) { mutableStateOf<String?>(null) }
-    var detalhe by remember(link) { mutableStateOf("") }
-    var tentativa by remember(link) { mutableIntStateOf(0) }
+    var info by remember(pedido.url) { mutableStateOf<InfoVideo?>(null) }
+    var escolhida by remember(pedido.url) { mutableStateOf<Opcao?>(null) }
+    var maisAberto by remember(pedido.url) { mutableStateOf(false) }
 
-    LaunchedEffect(link, tentativa) {
-        erro = null
-        try { info = Motor.info(link) } catch (e: Throwable) {
-            android.util.Log.e("SalvaJa", "falha ao buscar $link", e)
-            erro = Motor.mensagemAmigavel(e)
-            detalhe = (e.message ?: e.toString()).lines().lastOrNull { it.isNotBlank() }?.take(300) ?: ""
-        }
+    LaunchedEffect(pedido.url) {
+        runCatching { info = Motor.info(pedido.url) }
+            .onFailure { android.util.Log.w("SalvaJa", "info falhou (segue sem tamanhos)", it) }
+    }
+
+    val titulo = info?.titulo ?: pedido.titulo
+    val alturaMax = info?.alturaMax ?: 0
+    fun tamanho(o: Opcao): String = info?.tamanhos?.get(o.id)?.let { formatarTamanho(it) } ?: ""
+    fun disponivel(o: Opcao): Boolean {
+        val h = o.id.toIntOrNull() ?: return true
+        return alturaMax == 0 || h <= alturaMax || h <= 360
     }
 
     ModalBottomSheet(onDismissRequest = aoFechar, sheetState = folha, containerColor = Cores.Cartao) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).navigationBarsPadding().padding(bottom = 16.dp)) {
-            val i = info
-            when {
-                erro != null -> {
-                    Text("Ops!", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Cores.Texto)
-                    Text(erro!!, color = Cores.Suave, modifier = Modifier.padding(vertical = 8.dp))
-                    if (detalhe.isNotBlank()) Text("Detalhe: $detalhe", color = Cores.Suave, fontSize = 11.sp,
-                        modifier = Modifier.padding(bottom = 8.dp))
-                    Button(onClick = { tentativa++ }, modifier = Modifier.fillMaxWidth()) { Text("Tentar de novo") }
-                }
-                i == null -> Row(Modifier.padding(vertical = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(28.dp), color = Cores.Roxo, strokeWidth = 3.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Text("Procurando o vídeo…", color = Cores.Suave)
-                }
-                else -> {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Box(Modifier.width(130.dp).aspectRatio(16 / 9f).clip(RoundedCornerShape(10.dp)).background(Color.Black)) {
-                            AsyncImage(model = i.capa, contentDescription = null, contentScale = ContentScale.Crop,
-                                modifier = Modifier.matchParentSizeCompat())
-                            if (i.duracao > 0) Text(
-                                formatarTempo(i.duracao.toLong()), color = Color.White, fontSize = 11.sp,
-                                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp)
-                                    .background(Color.Black.copy(alpha = .7f), RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 4.dp),
-                            )
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(i.titulo, color = Cores.Texto, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                            if (i.autor.isNotBlank()) Text(i.autor, color = Cores.Suave, fontSize = 13.sp, maxLines = 1)
-                        }
-                    }
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Text("Baixar vídeo como", color = Cores.Texto, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 22.dp))
+                if (!titulo.isNullOrBlank()) Text(titulo, color = Cores.Suave, fontSize = 13.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp))
 
-                    Text("Vídeo (MP4)", color = Cores.Texto, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
-                    i.opcoes.filter { !it.audio }.chunked(3).forEach { linha ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                            linha.forEach { o ->
-                                OutlinedButton(
-                                    onClick = { aoEscolher(i, o) },
-                                    modifier = Modifier.weight(1f).height(52.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, Cores.Borda),
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(o.rotulo, fontWeight = FontWeight.Bold, color = Cores.Texto)
-                                        Text("MP4", fontSize = 10.sp, color = Cores.Suave)
-                                    }
-                                }
-                            }
-                            repeat(3 - linha.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                    }
-
-                    Text("Música (MP3)", color = Cores.Texto, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
-                    i.opcoes.filter { it.audio }.forEach { o ->
-                        Button(
-                            onClick = { aoEscolher(i, o) },
-                            modifier = Modifier.fillMaxWidth().height(50.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Icon(painterResource(R.drawable.ic_musica), null, Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Baixar MP3", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    Text("Baixe só vídeos seus ou que você tem permissão para usar.",
-                        fontSize = 11.sp, color = Cores.Suave, modifier = Modifier.padding(top = 10.dp))
-                    Spacer(Modifier.height(8.dp))
-                    EspacoAnuncio(Anuncios.QUALIDADE)
+                Secao("Música")
+                Opcoes.MUSICA.forEach { o ->
+                    LinhaOpcao(o, tamanho(o), escolhida == o, musica = true) { escolhida = o }
                 }
+                Secao("Vídeo")
+                Opcoes.VIDEO.forEach { o ->
+                    LinhaOpcao(o, tamanho(o), escolhida == o, musica = false) { escolhida = o }
+                }
+                if (maisAberto) {
+                    Opcoes.MAIS.filter { disponivel(it) }.forEach { o ->
+                        LinhaOpcao(o, tamanho(o), escolhida == o, musica = false) { escolhida = o }
+                    }
+                }
+
+                Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(Cores.Borda))
+                Row(
+                    Modifier.fillMaxWidth().clickable { maisAberto = !maisAberto }.padding(horizontal = 22.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Mais formatos", color = Cores.Texto, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                    Text("Todos", color = Cores.Suave, fontSize = 15.sp)
+                    Icon(
+                        if (maisAberto) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowRight,
+                        null, tint = Cores.Suave,
+                    )
+                }
+                EspacoAnuncio(Anuncios.QUALIDADE)
             }
+
+            Button(
+                onClick = {
+                    val o = escolhida ?: return@Button
+                    aoEscolher(titulo ?: "Vídeo", info?.capa ?: pedido.capa, info?.duracao ?: pedido.duracao, o)
+                },
+                enabled = escolhida != null,
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp).fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Cores.Roxo, disabledContainerColor = Cores.Borda,
+                    contentColor = Color.White, disabledContentColor = Cores.Suave,
+                ),
+            ) { Text("Baixar", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
 
-private fun Modifier.matchParentSizeCompat() = this.then(Modifier.fillMaxWidth().aspectRatio(16 / 9f))
+@Composable
+private fun Secao(nome: String) =
+    Text(nome, color = Cores.Suave, fontSize = 17.sp, modifier = Modifier.padding(start = 22.dp, top = 22.dp, bottom = 4.dp))
+
+@Composable
+private fun LinhaOpcao(o: Opcao, tamanho: String, marcada: Boolean, musica: Boolean, aoClicar: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = aoClicar).padding(horizontal = 22.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (musica) Icon(painterResource(R.drawable.ic_musica), null, tint = Cores.Suave, modifier = Modifier.size(24.dp))
+        else Box(Modifier.size(22.dp).border(2.dp, Cores.Suave, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.PlayArrow, null, tint = Cores.Suave, modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.width(20.dp))
+        Text(o.rotulo, color = Cores.Texto, fontSize = 18.sp, modifier = Modifier.weight(1f))
+        if (tamanho.isNotBlank()) Text(tamanho, color = Cores.Suave, fontSize = 15.sp, modifier = Modifier.padding(end = 14.dp))
+        Box(
+            Modifier.size(26.dp).clip(CircleShape)
+                .then(if (marcada) Modifier.background(Cores.Roxo) else Modifier.border(1.5.dp, Cores.Suave, CircleShape)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (marcada) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+    }
+}

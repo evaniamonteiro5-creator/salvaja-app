@@ -1,5 +1,10 @@
 package com.monteirosincera.salvaja.ui
 
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.res.painterResource
+import com.monteirosincera.salvaja.R
+
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -16,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -32,7 +36,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -83,61 +86,115 @@ fun AbasTopo(abas: List<String>, atual: Int, aoEscolher: (Int) -> Unit) {
     }
 }
 
-/** Aba "Reproduzir": Baixando · Vídeos · Músicas */
+/** Aba "Reproduzir" (igual ao SnapTube): "Baixando" em cima e "Baixado" embaixo. */
 @Composable
 fun ReproduzirTela() {
+    val ctx = LocalContext.current
     val itens by DownloadStore.itens.collectAsState()
-    var aba by rememberSaveable { mutableIntStateOf(0) }
+    var filtro by rememberSaveable { mutableIntStateOf(0) } // 0 todos, 1 vídeos, 2 músicas
     val emAndamento = itens.filter { it.estado == Estado.FILA || it.estado == Estado.BAIXANDO || it.estado == Estado.ERRO }
-    val videos = itens.filter { it.estado == Estado.CONCLUIDO && !it.audio }
-    val musicas = itens.filter { it.estado == Estado.CONCLUIDO && it.audio }
+    val prontos = itens.filter { it.estado == Estado.CONCLUIDO }.filter {
+        when (filtro) { 1 -> !it.audio; 2 -> it.audio; else -> true }
+    }
 
-    Column(Modifier.fillMaxSize().background(Cores.Fundo)) {
-        AbasTopo(
-            listOf("Baixando" + if (emAndamento.isNotEmpty()) " (${emAndamento.size})" else "", "Vídeos", "Músicas"),
-            aba,
-        ) { aba = it }
-        when (aba) {
-            0 -> ListaAndamento(emAndamento)
-            1 -> ListaConcluidos(videos, video = true)
-            else -> ListaConcluidos(musicas, video = false)
+    LazyColumn(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
+        if (emAndamento.isNotEmpty()) {
+            item { TituloSecao("Baixando (${emAndamento.size})") }
+            itemsIndexed(emAndamento, key = { _, i -> "a" + i.id }) { _, i -> LinhaBaixando(i) }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { TituloSecao("Baixado") }
+                listOf("Todos", "Vídeos", "Músicas").forEachIndexed { k, nome ->
+                    Text(nome, fontSize = 14.sp, color = if (filtro == k) Color.White else Cores.Suave,
+                        modifier = Modifier.padding(horizontal = 3.dp).clip(RoundedCornerShape(14.dp))
+                            .background(if (filtro == k) Cores.Roxo else Cores.Cartao)
+                            .clickable { filtro = k }.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+            }
+        }
+        if (prontos.isEmpty()) item {
+            Text("Seus downloads aparecem aqui.\nNa aba Baixar, toque na setinha de um vídeo.",
+                color = Cores.Suave, modifier = Modifier.padding(20.dp))
+        }
+        itemsIndexed(prontos, key = { _, i -> "p" + i.id }) { pos, i ->
+            LinhaBaixado(i) { Tocador.tocar(ctx, prontos, pos, !i.audio) }
+            if ((pos + 1) % Anuncios.A_CADA_ITENS == 0) EspacoAnuncio(Anuncios.LISTA_DOWNLOADS, Modifier.padding(vertical = 6.dp))
         }
     }
 }
 
 @Composable
-private fun ListaAndamento(itens: List<DownloadItem>) {
+private fun TituloSecao(t: String) =
+    Text(t, color = Cores.Texto, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(20.dp, 22.dp, 20.dp, 14.dp))
+
+@Composable
+private fun LinhaBaixando(i: DownloadItem) {
     val ctx = LocalContext.current
-    if (itens.isEmpty()) return Vazio("Nenhum download agora.\nNa aba Baixar, toque na setinha de um vídeo.")
-    LazyColumn(contentPadding = PaddingValues(vertical = 6.dp)) {
-        itemsIndexed(itens, key = { _, i -> i.id }) { _, i ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Capa(i)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(i.titulo, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Cores.Texto)
-                    Spacer(Modifier.height(6.dp))
-                    when (i.estado) {
-                        Estado.ERRO -> Text(i.erro ?: "Erro", color = Cores.Erro, fontSize = 12.sp)
-                        Estado.FILA -> Text("Na fila · ${i.rotulo}", color = Cores.Suave, fontSize = 12.sp)
-                        else -> {
-                            LinearProgressIndicator(progress = { i.progresso / 100f }, modifier = Modifier.fillMaxWidth(),
-                                color = Cores.Roxo, trackColor = Cores.Borda)
-                            Text(
-                                "${i.progresso.toInt()}% · ${i.rotulo}" + (if (i.eta > 0) " · falta ${formatarTempo(i.eta)}" else ""),
-                                color = Cores.Suave, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp),
-                            )
-                        }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Capa(i, quadrada = true)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(i.titulo, color = Cores.Texto, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(8.dp))
+            when (i.estado) {
+                Estado.ERRO -> {
+                    Text(i.erro ?: "Erro", color = Cores.Erro, fontSize = 13.sp)
+                    if (!i.detalhe.isNullOrBlank()) Text("Detalhe: ${i.detalhe}", color = Cores.Suave, fontSize = 11.sp,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+                Estado.FILA -> Text("Na fila · ${i.rotulo}", color = Cores.Suave, fontSize = 13.sp)
+                else -> {
+                    LinearProgressIndicator(progress = { i.progresso / 100f }, modifier = Modifier.fillMaxWidth().height(3.dp),
+                        color = Cores.Roxo, trackColor = Cores.Borda)
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        Text(i.velocidade.ifBlank { "Conectando…" }, color = Cores.RoxoClaro, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text("%.1f%%".format(i.progresso).replace('.', ','), color = Cores.Suave, fontSize = 14.sp)
                     }
                 }
-                if (i.estado == Estado.ERRO) {
-                    IconButton(onClick = { DownloadService.tentarDeNovo(ctx, i.id) }) { Icon(Icons.Filled.Refresh, "Tentar de novo", tint = Cores.Roxo) }
-                    IconButton(onClick = { DownloadStore.remover(i.id) }) { Icon(Icons.Filled.Delete, "Remover", tint = Cores.Suave) }
-                } else {
-                    IconButton(onClick = { DownloadService.cancelar(i.id); DownloadStore.remover(i.id) }) {
-                        Icon(Icons.Filled.Close, "Cancelar", tint = Cores.Suave)
-                    }
-                }
+            }
+        }
+        if (i.estado == Estado.ERRO) {
+            IconButton(onClick = { DownloadService.tentarDeNovo(ctx, i.id) }) { Icon(Icons.Filled.Refresh, "Tentar de novo", tint = Cores.RoxoClaro) }
+            IconButton(onClick = { DownloadStore.remover(i.id) }) { Icon(Icons.Filled.Delete, "Remover", tint = Cores.Suave) }
+        } else {
+            IconButton(onClick = { DownloadService.cancelar(i.id); DownloadStore.remover(i.id) }) {
+                Icon(Icons.Filled.Close, "Cancelar", tint = Cores.Suave)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinhaBaixado(i: DownloadItem, aoTocar: () -> Unit) {
+    val ctx = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = aoTocar).padding(start = 18.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Capa(i, quadrada = true)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(i.titulo + " (" + i.rotulo + ")", color = Cores.Texto, fontSize = 16.sp, maxLines = 2,
+                overflow = TextOverflow.Ellipsis)
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (i.audio) Icon(painterResource(R.drawable.ic_musica), null, tint = Cores.Suave, modifier = Modifier.size(16.dp))
+                else Icon(Icons.Filled.PlayArrow, null, tint = Cores.Suave, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(listOf(formatarTempo(i.duracao), formatarTamanho(i.tamanho)).filter { it.isNotBlank() }.joinToString("  |  "),
+                    color = Cores.Suave, fontSize = 14.sp)
+            }
+        }
+        Box {
+            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Mais", tint = Cores.Suave) }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text("Tocar") }, leadingIcon = { Icon(Icons.Filled.PlayArrow, null) },
+                    onClick = { menu = false; aoTocar() })
+                DropdownMenuItem(text = { Text("Compartilhar") }, leadingIcon = { Icon(Icons.Filled.Share, null) },
+                    onClick = { menu = false; compartilhar(ctx, i) })
+                DropdownMenuItem(text = { Text("Apagar") }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                    onClick = { menu = false; Armazenamento.apagar(ctx, i.uri); DownloadStore.remover(i.id) })
             }
         }
     }
@@ -183,8 +240,8 @@ fun ListaConcluidos(itens: List<DownloadItem>, video: Boolean) {
 }
 
 @Composable
-private fun Capa(i: DownloadItem, mostrarPlay: Boolean = false) {
-    Box(Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(8.dp)).background(Cores.Cartao),
+private fun Capa(i: DownloadItem, mostrarPlay: Boolean = false, quadrada: Boolean = false) {
+    Box(Modifier.size(width = if (quadrada) 84.dp else 112.dp, height = if (quadrada) 84.dp else 63.dp).clip(RoundedCornerShape(8.dp)).background(Cores.Cartao),
         contentAlignment = Alignment.Center) {
         AsyncImage(model = i.capa, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         if (mostrarPlay) Box(Modifier.size(28.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .5f)),

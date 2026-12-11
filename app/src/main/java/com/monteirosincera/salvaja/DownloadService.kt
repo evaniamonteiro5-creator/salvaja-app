@@ -55,42 +55,21 @@ class DownloadService : Service() {
     }
 
     private suspend fun baixar(item: DownloadItem) {
-        DownloadStore.atualizar(item.id) { it.copy(estado = Estado.BAIXANDO, progresso = 0f, erro = null) }
+        DownloadStore.atualizar(item.id) {
+            it.copy(estado = Estado.BAIXANDO, progresso = 0f, erro = null, detalhe = null, velocidade = "")
+        }
         val pasta = File(cacheDir, "baixando/${item.id}").apply { deleteRecursively(); mkdirs() }
         try {
             Motor.aguardar()
-            val pedido = YoutubeDLRequest(item.url).apply {
-                addOption("--no-playlist")
-                addOption("--no-mtime")
-                addOption("--restrict-filenames")
-                addOption("-o", pasta.absolutePath + "/%(title).70B.%(ext)s")
-                when (item.qualidade) {
-                    "mp3" -> {
-                        addOption("-x")
-                        addOption("--audio-format", "mp3")
-                        addOption("--audio-quality", "0")
-                        addOption("--embed-thumbnail")
-                    }
-                    "melhor" -> {
-                        addOption("-f", "bv*+ba/b")
-                        addOption("--merge-output-format", "mp4")
-                    }
-                    else -> {
-                        val q = item.qualidade
-                        addOption("-f", "bv*[height<=$q][ext=mp4]+ba[ext=m4a]/bv*[height<=$q]+ba/b[height<=$q]/b")
-                        addOption("--merge-output-format", "mp4")
-                    }
-                }
-            }
-
-            YoutubeDL.getInstance().execute(pedido, item.id) { progresso, eta, _ ->
-                val p = progresso.coerceIn(0f, 100f)
-                DownloadStore.atualizar(item.id, salvarAgora = false) { it.copy(progresso = p, eta = eta) }
-                val agora = System.currentTimeMillis()
-                if (agora - ultimaNotificacao > 700) {
-                    ultimaNotificacao = agora
-                    mostrar(NOTIF_PROGRESSO, notificacao(item.titulo, "${p.toInt()}%", p.toInt()))
-                }
+            try {
+                executar(item, pasta, item.qualidade)
+            } catch (e: Throwable) {
+                if (DownloadStore.item(item.id)?.estado == Estado.CANCELADO) throw e
+                // qualidade alta falhou: tenta de novo sozinho com o arquivo pronto de 360p
+                if (item.audio || item.qualidade == "360") throw e
+                android.util.Log.w("SalvaJa", "falhou em ${item.qualidade}, tentando 360p", e)
+                pasta.deleteRecursively(); pasta.mkdirs()
+                executar(item, pasta, "seguro")
             }
 
             if (DownloadStore.item(item.id)?.estado == Estado.CANCELADO) return
@@ -98,22 +77,62 @@ class DownloadService : Service() {
 
             val arquivo = pasta.listFiles()
                 ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") &&
-                    it.extension.lowercase() !in setOf("jpg", "webp", "png") }
+                    it.extension.lowercase() !in setOf("jpg", "webp", "png", "json") }
                 ?.maxByOrNull { it.length() }
                 ?: error("Arquivo não encontrado")
             val tamanho = arquivo.length()
             val uri = Armazenamento.salvar(this, arquivo, item.audio)
             DownloadStore.atualizar(item.id) {
-                it.copy(estado = Estado.CONCLUIDO, progresso = 100f, uri = uri.toString(), tamanho = tamanho)
+                it.copy(estado = Estado.CONCLUIDO, progresso = 100f, uri = uri.toString(), tamanho = tamanho, velocidade = "")
             }
             avisarPronto(item)
         } catch (e: Throwable) {
             android.util.Log.e("SalvaJa", "falha no download ${item.url}", e)
             if (DownloadStore.item(item.id)?.estado != Estado.CANCELADO) {
-                DownloadStore.atualizar(item.id) { it.copy(estado = Estado.ERRO, erro = Motor.mensagemAmigavel(e)) }
+                DownloadStore.atualizar(item.id) {
+                    it.copy(estado = Estado.ERRO, erro = Motor.mensagemAmigavel(e), detalhe = Motor.detalhe(e), velocidade = "")
+                }
             }
         } finally {
             pasta.deleteRecursively()
+        }
+    }
+
+    private val regexVelocidade = Regex("""at\s+([\d.]+\s*[KMG]i?B/s)""")
+
+    private fun executar(item: DownloadItem, pasta: File, qualidade: String) {
+        val pedido = Motor.basico(YoutubeDLRequest(item.url)).apply {
+            addOption("--no-mtime")
+            addOption("--restrict-filenames")
+            addOption("-N", "4") // baixa 4 pedaços ao mesmo tempo
+            addOption("-o", pasta.absolutePath + "/%(title).70B.%(ext)s")
+            when (qualidade) {
+                "mp3" -> {
+                    addOption("-f", "ba[ext=m4a]/ba/b")
+                    addOption("-x")
+                    addOption("--audio-format", "mp3")
+                    addOption("--audio-quality", "2")
+                }
+                "m4a" -> addOption("-f", "ba[ext=m4a]/ba/b")
+                "360", "seguro" -> addOption("-f", "18/b[height<=360][ext=mp4]/b[height<=480]/bv*[height<=360]+ba/b")
+                else -> {
+                    val q = qualidade.toIntOrNull() ?: 720
+                    addOption("-f", "bv*[height<=$q][ext=mp4]+ba[ext=m4a]/bv*[height<=$q]+ba/b[height<=$q]/b")
+                    addOption("--merge-output-format", "mp4")
+                }
+            }
+        }
+        YoutubeDL.getInstance().execute(pedido, item.id) { progresso, eta, linha ->
+            val p = progresso.coerceIn(0f, 100f)
+            val vel = regexVelocidade.find(linha)?.groupValues?.get(1)?.replace("i", "")?.uppercase() ?: ""
+            DownloadStore.atualizar(item.id, salvarAgora = false) {
+                it.copy(progresso = p, eta = eta, velocidade = if (vel.isNotBlank()) vel else it.velocidade)
+            }
+            val agora = System.currentTimeMillis()
+            if (agora - ultimaNotificacao > 700) {
+                ultimaNotificacao = agora
+                mostrar(NOTIF_PROGRESSO, notificacao(item.titulo, "${p.toInt()}%  $vel", p.toInt()))
+            }
         }
     }
 
