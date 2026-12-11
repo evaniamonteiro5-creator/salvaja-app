@@ -13,7 +13,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
@@ -122,7 +121,8 @@ class EstadoNavegador {
                 override fun onProgressChanged(view: WebView, p: Int) { carregando = if (p >= 100) 0f else p / 100f }
                 override fun onReceivedTitle(view: WebView, t: String?) { titulo = t ?: "" }
             }
-            if (url.isNotBlank()) loadUrl(url)
+            val inicial = this@EstadoNavegador.url
+            if (inicial.isNotBlank()) loadUrl(inicial)
         }
         web = w
         return w
@@ -170,7 +170,7 @@ fun NavegadorTela(estado: EstadoNavegador, aoBaixar: (String) -> Unit, aoFechar:
             AndroidView(factory = { estado.webView(it) }, modifier = Modifier.fillMaxSize())
 
             // botão redondo de baixar (aparece quando a página é de um vídeo)
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = mostrarBotao,
                 enter = scaleIn(), exit = scaleOut(),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
