@@ -2,11 +2,15 @@ package com.monteirosincera.salvaja.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,24 +19,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,34 +50,45 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.monteirosincera.salvaja.Anuncios
-import com.monteirosincera.salvaja.EspacoAnuncio
+import androidx.compose.ui.viewinterop.AndroidView
+import com.monteirosincera.salvaja.R
 import com.monteirosincera.salvaja.Site
 import com.monteirosincera.salvaja.Sites
 
-/** Seus perfis — aparecem no card "Apoie quem fez o app". */
+/** Seus perfis — aparecem no coração (Apoie) do topo. */
 object Perfis {
     const val YOUTUBE = "https://www.youtube.com/@monteirosinceraoficial"
     const val INSTAGRAM = "https://www.instagram.com/monteirosinceraoficial"
     const val TIKTOK = "https://www.tiktok.com/@monteirosinceraoficial"
 }
 
+/**
+ * Tela inicial no estilo SnapTube: barra de pesquisa no topo, atalhos de sites,
+ * o YouTube já aberto embaixo e o botão de download sempre visível.
+ */
 @Composable
 fun InicioTela(
+    nav: EstadoNavegador,
     linkCopiado: String?,
     aoFecharCopiado: () -> Unit,
     aoBaixarLink: (String) -> Unit,
-    aoAbrirSite: (String) -> Unit,
 ) {
+    val ctx = LocalContext.current
     val foco = LocalFocusManager.current
     var texto by rememberSaveable { mutableStateOf("") }
+    var mostrarApoio by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(enabled = nav.podeVoltar) { nav.voltar() }
 
     fun enviar() {
         val t = texto.trim()
@@ -78,147 +97,171 @@ fun InicioTela(
         val link = Sites.extrairLink(t)
         when {
             link != null && Sites.pareceVideo(link) -> aoBaixarLink(link)
-            link != null -> aoAbrirSite(link)
-            t.contains('.') && !t.contains(' ') -> aoAbrirSite("https://$t")
-            else -> aoAbrirSite(Sites.pesquisaYoutube(t))
+            link != null -> nav.abrir(link)
+            t.contains('.') && !t.contains(' ') -> nav.abrir("https://$t")
+            else -> nav.abrir(Sites.pesquisaYoutube(t))
         }
         texto = ""
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        // ---------- cabeçalho colorido com a barra de pesquisa
-        Column(
-            Modifier.fillMaxWidth().background(Cores.Cabecalho).statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Salva", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                Text("Já", color = Cores.Lima, fontSize = 24.sp, fontWeight = FontWeight.Black)
+    fun botaoBaixar() {
+        when {
+            Sites.pareceVideo(nav.url) -> aoBaixarLink(nav.url)
+            linkCopiado != null -> aoBaixarLink(linkCopiado)
+            else -> Toast.makeText(ctx, "Abra um vídeo e toque em Baixar", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        // ---------------- topo roxo: logo + pesquisa
+        Column(Modifier.fillMaxWidth().background(Cores.Cabecalho).statusBarsPadding()) {
+            Row(
+                Modifier.fillMaxWidth().height(56.dp).padding(start = 6.dp, end = 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (nav.podeVoltar) {
+                    IconButton(onClick = { nav.voltar() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar", tint = Color.White)
+                    }
+                } else {
+                    Spacer(Modifier.width(8.dp))
+                    Text("Salva", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text("Já", color = Cores.Lima, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.width(10.dp))
+                }
+                // barra de pesquisa
+                Row(
+                    Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(Color.White)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Filled.Search, null, tint = Cores.Suave, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (texto.isEmpty()) Text(
+                            "Pesquise ou cole um link",
+                            color = Cores.Suave, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        BasicTextField(
+                            value = texto,
+                            onValueChange = { texto = it },
+                            singleLine = true,
+                            textStyle = TextStyle(fontSize = 14.sp, color = Cores.Texto),
+                            cursorBrush = SolidColor(Cores.Roxo),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { enviar() }, onGo = { enviar() }, onDone = { enviar() }),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    if (texto.isNotEmpty()) Icon(
+                        Icons.Filled.Close, "Limpar", tint = Cores.Suave,
+                        modifier = Modifier.size(20.dp).clickable { texto = "" },
+                    )
+                }
+                IconButton(onClick = { nav.recarregar() }) { Icon(Icons.Filled.Refresh, "Recarregar", tint = Color.White) }
+                IconButton(onClick = { mostrarApoio = true }) { Icon(Icons.Filled.Favorite, "Apoie", tint = Cores.Lima) }
             }
-            Spacer(Modifier.height(14.dp))
-            TextField(
-                value = texto,
-                onValueChange = { texto = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Pesquise ou cole um link") },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                trailingIcon = {
-                    if (texto.isNotEmpty()) IconButton(onClick = { texto = "" }) { Icon(Icons.Filled.Close, "Limpar") }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(28.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { enviar() }),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                ),
+
+            // atalhos de sites
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Sites.lista.forEach { s -> AtalhoSite(s, ativo = Sites.siteDe(nav.url) == s) { nav.abrir(s.endereco) } }
+            }
+        }
+        if (nav.carregando > 0f) {
+            LinearProgressIndicator(
+                progress = { nav.carregando }, modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = Cores.Roxo, trackColor = Color.Transparent,
             )
         }
 
-        // ---------- link copiado detectado
+        // link copiado detectado
         if (linkCopiado != null) {
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp, 14.dp, 16.dp, 0.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialThemeCores.cartaoDestaque),
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFFEDE5FF)).padding(start = 12.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Link copiado", fontWeight = FontWeight.Bold, color = Cores.RoxoEscuro)
-                        Text(linkCopiado, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            color = Cores.Suave, fontSize = 13.sp)
-                    }
-                    Button(onClick = { aoBaixarLink(linkCopiado) }) { Text("Baixar") }
-                    IconButton(onClick = aoFecharCopiado) { Icon(Icons.Filled.Close, "Fechar", tint = Cores.Suave) }
+                Column(Modifier.weight(1f)) {
+                    Text("Link copiado", fontWeight = FontWeight.Bold, color = Cores.RoxoEscuro, fontSize = 13.sp)
+                    Text(linkCopiado, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Cores.Suave, fontSize = 12.sp)
                 }
+                Button(onClick = { aoBaixarLink(linkCopiado) }, contentPadding = PaddingValues(horizontal = 14.dp)) {
+                    Text("Baixar")
+                }
+                IconButton(onClick = aoFecharCopiado) { Icon(Icons.Filled.Close, "Fechar", tint = Cores.Suave) }
             }
         }
 
-        // ---------- grade de sites
-        Text(
-            "Sites", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Cores.Texto,
-            modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 6.dp),
-        )
-        Sites.lista.chunked(4).forEach { linha ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                linha.forEach { s -> SiteBotao(s, Modifier.weight(1f)) { aoAbrirSite(s.endereco) } }
-                repeat(4 - linha.size) { Spacer(Modifier.weight(1f)) }
-            }
+        // ---------------- o site (YouTube já aberto) + botão de baixar
+        Box(Modifier.weight(1f).fillMaxWidth().background(Color.White)) {
+            AndroidView(factory = { nav.webView(it) }, modifier = Modifier.fillMaxSize())
+
+            val ehVideo = Sites.pareceVideo(nav.url)
+            ExtendedFloatingActionButton(
+                onClick = { botaoBaixar() },
+                containerColor = if (ehVideo) Cores.Roxo else Cores.RoxoEscuro.copy(alpha = .92f),
+                contentColor = Color.White,
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                icon = { Icon(painterResource(R.drawable.ic_baixar), null, Modifier.size(24.dp)) },
+                text = { Text("Baixar", fontWeight = FontWeight.Bold) },
+            )
         }
-
-        // ---------- como usar
-        Card(
-            Modifier.fillMaxWidth().padding(16.dp, 18.dp, 16.dp, 0.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-        ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Como baixar", fontWeight = FontWeight.Bold)
-                Text("1. Abra um site acima e entre no vídeo", color = Cores.Suave, fontSize = 14.sp)
-                Text("2. Toque no botão roxo de baixar", color = Cores.Suave, fontSize = 14.sp)
-                Text("3. Escolha a qualidade ou MP3", color = Cores.Suave, fontSize = 14.sp)
-                Text("Ou no TikTok/YouTube: Compartilhar → SalvaJá", color = Cores.Roxo, fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold)
-            }
-        }
-
-        CardApoio()
-
-        Spacer(Modifier.height(14.dp))
-        EspacoAnuncio(Anuncios.INICIO_RODAPE)
-        Spacer(Modifier.height(24.dp))
     }
+
+    if (mostrarApoio) DialogoApoio { mostrarApoio = false }
 }
 
-private object MaterialThemeCores { val cartaoDestaque = Color(0xFFEDE5FF) }
-
 @Composable
-private fun SiteBotao(site: Site, modifier: Modifier, aoClicar: () -> Unit) {
-    Column(
-        modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = aoClicar).padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+private fun AtalhoSite(site: Site, ativo: Boolean, aoClicar: () -> Unit) {
+    Row(
+        Modifier.clip(RoundedCornerShape(18.dp))
+            .background(if (ativo) Color.White else Color.White.copy(alpha = .18f))
+            .clickable(onClick = aoClicar).padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.size(52.dp).clip(CircleShape).background(Color(site.cor)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(site.nome.take(1), color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp)
+        Box(Modifier.size(24.dp).clip(CircleShape).background(Color(site.cor)), contentAlignment = Alignment.Center) {
+            Text(site.nome.take(1), color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp)
         }
-        Spacer(Modifier.height(6.dp))
-        Text(site.nome, fontSize = 12.sp, color = Cores.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            site.nome, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            color = if (ativo) Cores.RoxoEscuro else Color.White,
+        )
     }
 }
 
 @Composable
-private fun CardApoio() {
+private fun DialogoApoio(aoFechar: () -> Unit) {
     val ctx = LocalContext.current
     fun abrir(url: String) = runCatching {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
-    Card(
-        Modifier.fillMaxWidth().padding(16.dp, 14.dp, 16.dp, 0.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2B1760)),
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Text("Gostou? Apoie quem fez o app 💜", color = Color.White, fontWeight = FontWeight.Bold)
-            Text("O SalvaJá é feito pela Monteiro Sincera. Seguir é de graça e ajuda a manter o app sem anúncio chato.",
-                color = Color(0xFFCFC4F5), fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BotaoRede("YouTube", Color(0xFFE62117), Modifier.weight(1f)) { abrir(Perfis.YOUTUBE) }
-                BotaoRede("Instagram", Color(0xFFDD2A7B), Modifier.weight(1f)) { abrir(Perfis.INSTAGRAM) }
-                BotaoRede("TikTok", Color(0xFF111111), Modifier.weight(1f)) { abrir(Perfis.TIKTOK) }
+    AlertDialog(
+        onDismissRequest = aoFechar,
+        confirmButton = { TextButton(onClick = aoFechar) { Text("Fechar") } },
+        title = { Text("Apoie quem fez o app 💜") },
+        text = {
+            Column {
+                Text(
+                    "O SalvaJá é feito pela Monteiro Sincera. Seguir é de graça e ajuda a manter o app sem anúncio chato.",
+                    color = Cores.Suave,
+                )
+                Spacer(Modifier.height(14.dp))
+                BotaoRede("YouTube", Color(0xFFE62117)) { abrir(Perfis.YOUTUBE) }
+                BotaoRede("Instagram", Color(0xFFDD2A7B)) { abrir(Perfis.INSTAGRAM) }
+                BotaoRede("TikTok", Color(0xFF111111)) { abrir(Perfis.TIKTOK) }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable
-private fun BotaoRede(nome: String, cor: Color, modifier: Modifier, aoClicar: () -> Unit) {
+private fun BotaoRede(nome: String, cor: Color, aoClicar: () -> Unit) {
     Button(
-        onClick = aoClicar, modifier = modifier,
+        onClick = aoClicar, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         colors = ButtonDefaults.buttonColors(containerColor = cor),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-    ) { Text(nome, fontSize = 12.sp, maxLines = 1) }
+    ) { Text(nome) }
 }
-

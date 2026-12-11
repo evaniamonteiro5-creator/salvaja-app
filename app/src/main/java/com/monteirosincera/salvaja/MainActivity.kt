@@ -44,7 +44,6 @@ import com.monteirosincera.salvaja.ui.EstadoNavegador
 import com.monteirosincera.salvaja.ui.InicioTela
 import com.monteirosincera.salvaja.ui.MiniPlayer
 import com.monteirosincera.salvaja.ui.MusicaTela
-import com.monteirosincera.salvaja.ui.NavegadorTela
 import com.monteirosincera.salvaja.ui.QualidadeSheet
 import com.monteirosincera.salvaja.ui.TemaSalvaJa
 
@@ -55,12 +54,15 @@ class MainActivity : ComponentActivity() {
     private var linkCopiado by mutableStateOf<String?>(null)
     private var ultimoCopiadoVisto: String? = null
     private val navegador = EstadoNavegador()
+    private var ultimoErro by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ultimoCopiadoVisto = getSharedPreferences("app", MODE_PRIVATE).getString("ultimo_copiado", null)
         tratarIntent(intent)
+        val arqErro = java.io.File(filesDir, SalvaJaApp.ARQUIVO_ERRO)
+        if (arqErro.exists()) { ultimoErro = runCatching { arqErro.readText() }.getOrNull(); arqErro.delete() }
 
         // retoma downloads que ficaram na fila quando o app fechou
         if (DownloadStore.itens.value.any { it.estado == Estado.FILA }) DownloadService.acordar(this)
@@ -79,7 +81,8 @@ class MainActivity : ComponentActivity() {
     /** Link recebido pelo "Compartilhar → SalvaJá" ou pela notificação. */
     private fun tratarIntent(i: Intent?) {
         i ?: return
-        i.getStringExtra(EXTRA_ABA)?.let { aba = it; navegador.aberto = false }
+        i.getStringExtra(EXTRA_ABA)?.let { aba = it }
+        i.getStringExtra("salvaja_pesquisa")?.let { aba = "inicio"; navegador.abrir(Sites.pesquisaYoutube(it)) }
         if (i.action == Intent.ACTION_SEND) {
             val link = Sites.extrairLink(i.getStringExtra(Intent.EXTRA_TEXT))
             if (link != null) { aba = "inicio"; linkParaBaixar = link }
@@ -116,48 +119,65 @@ class MainActivity : ComponentActivity() {
         val itens by DownloadStore.itens.collectAsState()
         val baixando = itens.count { it.estado == Estado.FILA || it.estado == Estado.BAIXANDO }
 
-        if (navegador.aberto) {
-            NavegadorTela(navegador, aoBaixar = { linkParaBaixar = it }, aoFechar = { navegador.aberto = false })
-        } else {
-            Scaffold(
-                containerColor = Cores.Fundo,
-                bottomBar = {
-                    Column {
-                        MiniPlayer()
-                        NavigationBar(containerColor = Color.White) {
-                            val cores = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Cores.Roxo, selectedTextColor = Cores.Roxo,
-                                indicatorColor = Color(0xFFEDE5FF),
-                            )
-                            NavigationBarItem(aba == "inicio", { aba = "inicio" },
-                                icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Início") }, colors = cores)
-                            NavigationBarItem(aba == "musica", { aba = "musica" },
-                                icon = { Icon(painterResource(R.drawable.ic_musica), null, Modifier.size(24.dp)) },
-                                label = { Text("Música") }, colors = cores)
-                            NavigationBarItem(aba == "downloads", { aba = "downloads" },
-                                icon = {
-                                    BadgedBox(badge = { if (baixando > 0) Badge { Text("$baixando") } }) {
-                                        Icon(painterResource(R.drawable.ic_baixar), null, Modifier.size(24.dp))
-                                    }
-                                },
-                                label = { Text("Downloads") }, colors = cores)
-                        }
-                    }
-                },
-            ) { espaco ->
-                Box(Modifier.fillMaxSize().padding(bottom = espaco.calculateBottomPadding())) {
-                    when (aba) {
-                        "musica" -> MusicaTela()
-                        "downloads" -> DownloadsTela()
-                        else -> InicioTela(
-                            linkCopiado = linkCopiado,
-                            aoFecharCopiado = { linkCopiado = null },
-                            aoBaixarLink = { linkCopiado = null; linkParaBaixar = it },
-                            aoAbrirSite = { navegador.abrir(it) },
+        Scaffold(
+            containerColor = Cores.Fundo,
+            bottomBar = {
+                Column {
+                    MiniPlayer()
+                    NavigationBar(containerColor = Color.White) {
+                        val cores = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Cores.Roxo, selectedTextColor = Cores.Roxo,
+                            indicatorColor = Color(0xFFEDE5FF),
                         )
+                        NavigationBarItem(aba == "inicio", { aba = "inicio" },
+                            icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Início") }, colors = cores)
+                        NavigationBarItem(aba == "musica", { aba = "musica" },
+                            icon = { Icon(painterResource(R.drawable.ic_musica), null, Modifier.size(24.dp)) },
+                            label = { Text("Música") }, colors = cores)
+                        NavigationBarItem(aba == "downloads", { aba = "downloads" },
+                            icon = {
+                                BadgedBox(badge = { if (baixando > 0) Badge { Text("$baixando") } }) {
+                                    Icon(painterResource(R.drawable.ic_baixar), null, Modifier.size(24.dp))
+                                }
+                            },
+                            label = { Text("Downloads") }, colors = cores)
                     }
                 }
+            },
+        ) { espaco ->
+            Box(Modifier.fillMaxSize().padding(bottom = espaco.calculateBottomPadding())) {
+                when (aba) {
+                    "musica" -> MusicaTela()
+                    "downloads" -> DownloadsTela()
+                    else -> InicioTela(
+                        nav = navegador,
+                        linkCopiado = linkCopiado,
+                        aoFecharCopiado = { linkCopiado = null },
+                        aoBaixarLink = { linkCopiado = null; linkParaBaixar = it },
+                    )
+                }
             }
+        }
+
+        ultimoErro?.let { erro ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { ultimoErro = null },
+                title = { Text("O app fechou da última vez") },
+                text = {
+                    Text("Toque em Copiar e mande para quem faz o app, para corrigir.\n\n" + erro.take(500),
+                        fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp))
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        val cm = getSystemService(ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("erro", erro))
+                        ultimoCopiadoVisto = null
+                        ultimoErro = null
+                        Toast.makeText(this@MainActivity, "Copiado ✔", Toast.LENGTH_SHORT).show()
+                    }) { Text("Copiar") }
+                },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { ultimoErro = null }) { Text("Fechar") } },
+            )
         }
 
         linkParaBaixar?.let { link ->

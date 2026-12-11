@@ -64,15 +64,13 @@ private val BLOQUEADOS = listOf(
 /** Guarda o navegador vivo enquanto o app estiver aberto (não recarrega ao trocar de aba). */
 @Stable
 class EstadoNavegador {
-    var url by mutableStateOf("")
+    var url by mutableStateOf("https://m.youtube.com")
     var titulo by mutableStateOf("")
     var carregando by mutableFloatStateOf(0f)
     var podeVoltar by mutableStateOf(false)
-    var aberto by mutableStateOf(false)
     private var web: WebView? = null
 
     fun abrir(endereco: String) {
-        aberto = true
         url = endereco
         web?.loadUrl(endereco)
     }
@@ -133,59 +131,3 @@ class EstadoNavegador {
         podeVoltar = v.canGoBack()
     }
 }
-
-@Composable
-fun NavegadorTela(estado: EstadoNavegador, aoBaixar: (String) -> Unit, aoFechar: () -> Unit) {
-    BackHandler { if (!estado.voltar()) aoFechar() }
-    val mostrarBotao = Sites.pareceVideo(estado.url)
-
-    Column(Modifier.fillMaxSize().background(Color.White)) {
-        // barra de endereço
-        Row(
-            Modifier.fillMaxWidth().background(Cores.Cabecalho).statusBarsPadding().height(56.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = { if (!estado.voltar()) aoFechar() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar", tint = Color.White)
-            }
-            Column(
-                Modifier.weight(1f).background(Color.White.copy(alpha = .18f), RoundedCornerShape(20.dp))
-                    .padding(horizontal = 14.dp, vertical = 6.dp)
-            ) {
-                Text(estado.titulo.ifBlank { "Carregando…" }, color = Color.White, fontSize = 14.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(Uri.parse(estado.url).host ?: "", color = Color.White.copy(alpha = .75f), fontSize = 11.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            IconButton(onClick = { estado.recarregar() }) { Icon(Icons.Filled.Refresh, "Recarregar", tint = Color.White) }
-            IconButton(onClick = aoFechar) { Icon(Icons.Filled.Home, "Início", tint = Color.White) }
-        }
-        if (estado.carregando > 0f) {
-            LinearProgressIndicator(progress = { estado.carregando }, modifier = Modifier.fillMaxWidth().height(2.dp),
-                color = Cores.Lima, trackColor = Color.Transparent)
-        }
-
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            AndroidView(factory = { estado.webView(it) }, modifier = Modifier.fillMaxSize())
-
-            // botão redondo de baixar (aparece quando a página é de um vídeo)
-            androidx.compose.animation.AnimatedVisibility(
-                visible = mostrarBotao,
-                enter = scaleIn(), exit = scaleOut(),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-            ) {
-                FloatingActionButton(
-                    onClick = { aoBaixar(estado.url) },
-                    containerColor = Cores.Roxo,
-                    contentColor = Color.White,
-                    shape = RoundedCornerShape(50),
-                    modifier = Modifier.size(64.dp),
-                ) {
-                    Icon(painterResource(R.drawable.ic_baixar), "Baixar", modifier = Modifier.size(30.dp))
-                }
-            }
-        }
-    }
-}
-
