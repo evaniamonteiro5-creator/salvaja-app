@@ -100,13 +100,14 @@ object Motor {
      */
     private fun aquecer(ctx: Context) {
         val prefs = ctx.getSharedPreferences("motor", Context.MODE_PRIVATE)
-        if (System.currentTimeMillis() - prefs.getLong("ultimo_aquecimento", 0) < 3 * 60 * 60 * 1000L) return
+        if (System.currentTimeMillis() - prefs.getLong("ultimo_aquecimento_tv", 0) < 3 * 60 * 60 * 1000L) return
         runCatching {
             val req = basico(YoutubeDLRequest("https://www.youtube.com/watch?v=jNQXAC9IVRw")).apply {
+                addOption("--extractor-args", "youtube:player_client=$CLIENTE_YT")
                 addOption("--simulate"); addOption("--quiet")
             }
             YoutubeDL.getInstance().execute(req)
-            prefs.edit().putLong("ultimo_aquecimento", System.currentTimeMillis()).apply()
+            prefs.edit().putLong("ultimo_aquecimento_tv", System.currentTimeMillis()).apply()
         }
     }
 
@@ -179,21 +180,25 @@ object Motor {
         ).also { cacheInfo[url] = it }
     }
 
+    /** Caminho único do YouTube usado para ler os vídeos (aceita a conta e tem até 4K). */
+    const val CLIENTE_YT = "tv"
+
     /**
-     * Jeito rápido do YouTube: pede o vídeo como "app de óculos VR", que vem sem o
-     * desafio que o celular leva ~30 s para resolver. Se não der, usa o jeito normal.
+     * Jeito rápido do YouTube: pede o vídeo por UM caminho só ("TV"), em vez de 2 ou 3.
+     * Cada caminho tem um desafio que o celular precisa resolver, então um só = bem menos espera.
+     * Se não der, o app usa o jeito normal (todos os caminhos).
      */
     private fun lerRapido(url: String): String? {
         if (Sites.siteDe(url)?.nome != "YouTube") return null
         return runCatching {
-            val req = basico(YoutubeDLRequest(url), comConta = false).apply {
-                addOption("--extractor-args", "youtube:player_client=android_vr")
+            val req = basico(YoutubeDLRequest(url)).apply {
+                addOption("--extractor-args", "youtube:player_client=$CLIENTE_YT")
                 addOption("-J")
             }
             val out = YoutubeDL.getInstance().execute(req).out
             val formatos = JSONObject(out).optJSONArray("formats")
             out.takeIf { formatos != null && formatos.length() > 3 }
-        }.onFailure { android.util.Log.w("SalvaJa", "jeito rápido falhou, usando o normal", it) }.getOrNull()
+        }.onFailure { android.util.Log.w("SalvaJa", "caminho único falhou, usando o normal", it) }.getOrNull()
     }
 
     /** Linha principal do erro (para mostrar como "detalhe"). */

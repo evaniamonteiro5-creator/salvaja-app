@@ -156,7 +156,7 @@ private fun LinhaBaixando(i: DownloadItem, aoEntrarYoutube: () -> Unit) {
                     LinearProgressIndicator(progress = { i.progresso / 100f }, modifier = Modifier.fillMaxWidth().height(3.dp),
                         color = Cores.Roxo, trackColor = Cores.Borda)
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                        Text(i.velocidade.ifBlank { "Conectando…" }, color = Cores.RoxoClaro, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(i.velocidade.ifBlank { "Preparando o vídeo…" }, color = Cores.RoxoClaro, fontSize = 14.sp, modifier = Modifier.weight(1f))
                         Text(
                             (if (i.eta > 0) "falta ${formatarTempo(i.eta)}  ·  " else "") +
                                 "%.1f%%".format(i.progresso).replace('.', ','),
