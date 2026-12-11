@@ -1,0 +1,7 @@
+<resources>
+    <style name="Tema.SalvaJa" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/fundo</item>
+        <item name="android:statusBarColor">@color/roxo</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+    </style>
+</resources>
