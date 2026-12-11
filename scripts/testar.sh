@@ -32,7 +32,7 @@ tocar "Downloads"; sleep 3; print aba_downloads
 tocar "Vídeos"; sleep 3; print videos
 tocar "Música"; sleep 3; print musica
 echo "=== CRASH:"; adb logcat -d -b crash | head -80
-echo "=== LOG DO APP:"; adb logcat -d | grep -iE "salvaja|youtubedl|AndroidRuntime" | tail -60
+echo "=== LOG DO APP:"; adb logcat -d | grep -iE "SalvaJa|youtubedl|python|ffmpeg|Exception|Caused" | grep -v uiautomator | tail -80
 # guarda os prints num ramo do repositório para análise
 git config user.name "teste-automatico"; git config user.email "teste@salvaja"
 git checkout --orphan prints-teste >/dev/null 2>&1

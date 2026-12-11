@@ -108,6 +108,7 @@ class DownloadService : Service() {
             }
             avisarPronto(item)
         } catch (e: Throwable) {
+            android.util.Log.e("SalvaJa", "falha no download ${item.url}", e)
             if (DownloadStore.item(item.id)?.estado != Estado.CANCELADO) {
                 DownloadStore.atualizar(item.id) { it.copy(estado = Estado.ERRO, erro = Motor.mensagemAmigavel(e)) }
             }

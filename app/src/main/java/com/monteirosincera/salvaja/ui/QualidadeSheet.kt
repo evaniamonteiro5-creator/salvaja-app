@@ -55,11 +55,16 @@ fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFecha
     val folha = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var info by remember(link) { mutableStateOf<InfoVideo?>(null) }
     var erro by remember(link) { mutableStateOf<String?>(null) }
+    var detalhe by remember(link) { mutableStateOf("") }
     var tentativa by remember(link) { mutableIntStateOf(0) }
 
     LaunchedEffect(link, tentativa) {
         erro = null
-        try { info = Motor.info(link) } catch (e: Throwable) { erro = Motor.mensagemAmigavel(e) }
+        try { info = Motor.info(link) } catch (e: Throwable) {
+            android.util.Log.e("SalvaJa", "falha ao buscar $link", e)
+            erro = Motor.mensagemAmigavel(e)
+            detalhe = (e.message ?: e.toString()).lines().lastOrNull { it.isNotBlank() }?.take(300) ?: ""
+        }
     }
 
     ModalBottomSheet(onDismissRequest = aoFechar, sheetState = folha, containerColor = Color.White) {
@@ -69,6 +74,8 @@ fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFecha
                 erro != null -> {
                     Text("Ops!", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text(erro!!, color = Cores.Suave, modifier = Modifier.padding(vertical = 8.dp))
+                    if (detalhe.isNotBlank()) Text("Detalhe: $detalhe", color = Cores.Suave, fontSize = 11.sp,
+                        modifier = Modifier.padding(bottom = 8.dp))
                     Button(onClick = { tentativa++ }, modifier = Modifier.fillMaxWidth()) { Text("Tentar de novo") }
                 }
                 i == null -> Row(Modifier.padding(vertical = 28.dp), verticalAlignment = Alignment.CenterVertically) {
