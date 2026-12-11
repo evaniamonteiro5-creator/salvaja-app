@@ -25,12 +25,17 @@ adb shell input keyevent 66; sleep 20; print enter
 adb shell am start -n $PKG/.MainActivity --es salvaja_pesquisa "musica funk"; sleep 25; print pesquisa
 tocar "TikTok"; sleep 20; print tiktok
 adb shell am start -a android.intent.action.SEND -t text/plain \
-  --es android.intent.extra.TEXT "${LINK_TESTE:-https://vimeo.com/76979871}" -n $PKG/.MainActivity
+  --es android.intent.extra.TEXT "${LINK_TESTE:-https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4}" -n $PKG/.MainActivity
 sleep 60; print qualidade
-tocar "MP4"; sleep 90; print baixou
+tocar "MP4"; sleep 60; print baixou
+adb shell am start -a android.intent.action.SEND -t text/plain \
+  --es android.intent.extra.TEXT "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4" -n $PKG/.MainActivity
+sleep 40; tocar "Baixar MP3"; sleep 60; print baixou_mp3
+echo "=== ARQUIVOS SALVOS:"; adb shell ls -la /sdcard/Movies/SalvaJa /sdcard/Music/SalvaJa
 tocar "Downloads"; sleep 3; print aba_downloads
 tocar "Vídeos"; sleep 3; print videos
 tocar "Música"; sleep 3; print musica
+tocar "Big_Buck"; sleep 8; print tocando
 echo "=== CRASH:"; adb logcat -d -b crash | head -80
 echo "=== LOG DO APP:"; adb logcat -d | grep -iE "SalvaJa|youtubedl|python|ffmpeg|Exception|Caused" | grep -v uiautomator | tail -80
 # guarda os prints num ramo do repositório para análise
