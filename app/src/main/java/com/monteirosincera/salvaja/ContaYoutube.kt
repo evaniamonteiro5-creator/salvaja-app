@@ -54,6 +54,17 @@ object ContaYoutube {
         return true
     }
 
+    /** Importa um arquivo cookies.txt (formato Netscape) exportado de um navegador. */
+    fun importar(texto: String): Boolean {
+        val linhas = texto.lines().filter { l ->
+            !l.startsWith("#") || l.startsWith("#HttpOnly_")
+        }.filter { it.split("\t").size >= 7 }
+        if (linhas.none { "youtube.com" in it }) return false
+        arquivo?.writeText("# Netscape HTTP Cookie File\n" + linhas.joinToString("\n") + "\n")
+        conectado = true
+        return true
+    }
+
     fun sair() {
         arquivo?.delete()
         CookieManager.getInstance().removeAllCookies(null)
