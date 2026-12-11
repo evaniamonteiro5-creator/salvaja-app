@@ -19,8 +19,15 @@ object Armazenamento {
 
     fun salvar(ctx: Context, arquivo: File, audio: Boolean): Uri {
         val ext = arquivo.extension.lowercase()
-        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
-            ?: if (audio) "audio/mpeg" else "video/mp4"
+        val mime = if (audio) when (ext) {
+            "mp3" -> "audio/mpeg"
+            "m4a", "aac", "mp4" -> "audio/mp4"
+            "opus", "ogg" -> "audio/ogg"
+            "webm", "mka" -> "audio/webm"
+            "flac" -> "audio/flac"
+            "wav" -> "audio/wav"
+            else -> "audio/mpeg"
+        } else MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)?.takeIf { it.startsWith("video/") } ?: "video/mp4"
         val pastaPublica = if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

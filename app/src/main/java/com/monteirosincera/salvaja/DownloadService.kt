@@ -68,7 +68,8 @@ class DownloadService : Service() {
 
             val arquivo = pasta.listFiles()
                 ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") &&
-                    it.extension.lowercase() !in setOf("jpg", "webp", "png", "json") }
+                    it.extension.lowercase() !in setOf("jpg", "webp", "png", "json") &&
+                    (!item.audio || it.extension.lowercase() in setOf("mp3", "m4a", "aac", "opus", "ogg", "webm", "mka", "flac", "wav")) }
                 ?.maxByOrNull { it.length() }
                 ?: error("Arquivo não encontrado")
             val tamanho = arquivo.length()
@@ -141,7 +142,12 @@ class DownloadService : Service() {
                     addOption("--audio-format", "mp3")
                     addOption("--audio-quality", "2")
                 }
-                "m4a" -> addOption("-f", "ba[ext=m4a]/ba/b")
+                "m4a" -> {
+                    // "Rápido": pega só o som, sem converter (se vier vídeo, separa o áudio)
+                    addOption("-f", "ba[ext=m4a]/ba/b")
+                    addOption("-x")
+                    addOption("--audio-format", "m4a")
+                }
                 "360", "seguro" -> addOption("-f", "18/b[height<=360][ext=mp4]/b[height<=480]/bv*[height<=360]+ba/b")
                 else -> {
                     val q = qualidade.toIntOrNull() ?: 720
