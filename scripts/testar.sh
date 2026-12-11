@@ -25,9 +25,9 @@ adb shell input keyevent 66; sleep 20; print enter
 adb shell am start -n $PKG/.MainActivity --es salvaja_pesquisa "musica funk"; sleep 25; print pesquisa
 tocar "TikTok"; sleep 20; print tiktok
 adb shell am start -a android.intent.action.SEND -t text/plain \
-  --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=jNQXAC9IVRw" -n $PKG/.MainActivity
+  --es android.intent.extra.TEXT "${LINK_TESTE:-https://vimeo.com/76979871}" -n $PKG/.MainActivity
 sleep 60; print qualidade
-tocar "360p"; sleep 90; print baixou
+tocar "MP4"; sleep 90; print baixou
 tocar "Downloads"; sleep 3; print aba_downloads
 tocar "Vídeos"; sleep 3; print videos
 tocar "Música"; sleep 3; print musica

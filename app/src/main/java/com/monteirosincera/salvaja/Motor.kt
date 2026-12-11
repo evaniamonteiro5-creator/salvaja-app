@@ -94,6 +94,7 @@ object Motor {
     fun mensagemAmigavel(e: Throwable): String {
         val t = (e.message ?: "").lowercase()
         return when {
+            "not a bot" in t || "confirm you" in t -> "O YouTube pediu verificação. Espere uns minutos e tente de novo."
             "private" in t || "login" in t || "sign in" in t -> "Esse vídeo é privado ou pede login."
             "unavailable" in t || "not available" in t || "404" in t -> "Vídeo não encontrado ou removido."
             "unsupported url" in t -> "Esse link não tem vídeo para baixar."
