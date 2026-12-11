@@ -88,7 +88,7 @@ fun AbasTopo(abas: List<String>, atual: Int, aoEscolher: (Int) -> Unit) {
 
 /** Aba "Reproduzir" (igual ao SnapTube): "Baixando" em cima e "Baixado" embaixo. */
 @Composable
-fun ReproduzirTela() {
+fun ReproduzirTela(aoEntrarYoutube: () -> Unit = {}) {
     val ctx = LocalContext.current
     val itens by DownloadStore.itens.collectAsState()
     var filtro by rememberSaveable { mutableIntStateOf(0) } // 0 todos, 1 vídeos, 2 músicas
@@ -100,7 +100,7 @@ fun ReproduzirTela() {
     LazyColumn(Modifier.fillMaxSize().background(Cores.Fundo).statusBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
         if (emAndamento.isNotEmpty()) {
             item { TituloSecao("Baixando (${emAndamento.size})") }
-            itemsIndexed(emAndamento, key = { _, i -> "a" + i.id }) { _, i -> LinhaBaixando(i) }
+            itemsIndexed(emAndamento, key = { _, i -> "a" + i.id }) { _, i -> LinhaBaixando(i, aoEntrarYoutube) }
         }
         item {
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +129,7 @@ private fun TituloSecao(t: String) =
     Text(t, color = Cores.Texto, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(20.dp, 22.dp, 20.dp, 14.dp))
 
 @Composable
-private fun LinhaBaixando(i: DownloadItem) {
+private fun LinhaBaixando(i: DownloadItem, aoEntrarYoutube: () -> Unit) {
     val ctx = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Capa(i, quadrada = true)
@@ -142,6 +142,14 @@ private fun LinhaBaixando(i: DownloadItem) {
                     Text(i.erro ?: "Erro", color = Cores.Erro, fontSize = 13.sp)
                     if (!i.detalhe.isNullOrBlank()) Text("Detalhe: ${i.detalhe}", color = Cores.Suave, fontSize = 11.sp,
                         maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    val pediuLogin = (i.detalhe ?: "").contains("bot", true) || (i.detalhe ?: "").contains("sign in", true)
+                    if (pediuLogin && !com.monteirosincera.salvaja.ContaYoutube.conectado) {
+                        androidx.compose.material3.Button(
+                            onClick = aoEntrarYoutube,
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Cores.Roxo),
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) { Text("Entrar no YouTube") }
+                    }
                 }
                 Estado.FILA -> Text("Na fila · ${i.rotulo}", color = Cores.Suave, fontSize = 13.sp)
                 else -> {

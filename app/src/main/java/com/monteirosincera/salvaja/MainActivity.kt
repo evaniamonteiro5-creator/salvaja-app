@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
     private var aba by mutableStateOf("baixar")
     private var pesquisando by mutableStateOf(false)
     private var navegadorAberto by mutableStateOf(false)
+    private var loginYoutube by mutableStateOf(false)
     private var linkParaBaixar by mutableStateOf<PedidoBaixar?>(null)
     private var linkCopiado by mutableStateOf<String?>(null)
     private var ultimoCopiadoVisto: String? = null
@@ -133,6 +134,7 @@ class MainActivity : ComponentActivity() {
         val baixarCard: (com.monteirosincera.salvaja.VideoCard) -> Unit = { linkParaBaixar = PedidoBaixar(it.url, it.titulo, it.capa, it.duracao) }
 
         when {
+            loginYoutube -> com.monteirosincera.salvaja.ui.LoginYoutubeTela(aoTerminar = { loginYoutube = false })
             navegadorAberto -> NavegadorTela(navegador, aoBaixar = { linkParaBaixar = PedidoBaixar(it) }, aoFechar = { navegadorAberto = false })
             pesquisando -> PesquisaTela(
                 aoVoltar = { pesquisando = false },
@@ -186,8 +188,8 @@ class MainActivity : ComponentActivity() {
             ) { espaco ->
                 Box(Modifier.fillMaxSize().padding(bottom = espaco.calculateBottomPadding())) {
                     when (aba) {
-                        "reproduzir", "downloads", "musica" -> ReproduzirTela()
-                        "ferramentas" -> FerramentasTela(aoBaixarLink = { linkParaBaixar = PedidoBaixar(it) }, aoAbrirSite = abrirSite)
+                        "reproduzir", "downloads", "musica" -> ReproduzirTela(aoEntrarYoutube = { loginYoutube = true })
+                        "ferramentas" -> FerramentasTela(aoBaixarLink = { linkParaBaixar = PedidoBaixar(it) }, aoAbrirSite = abrirSite, aoEntrarYoutube = { loginYoutube = true })
                         else -> BaixarTela(aoPesquisar = { pesquisando = true }, aoBaixar = baixarCard, aoAbrirSite = abrirSite)
                     }
                 }

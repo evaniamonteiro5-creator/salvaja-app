@@ -95,7 +95,7 @@ class DownloadService : Service() {
      */
     private fun baixarComTentativas(item: DownloadItem, pasta: File) {
         val youtube = Sites.siteDe(item.url)?.nome == "YouTube"
-        val clientes = if (youtube) listOf<String?>(null, "android_vr", "web", "tv", "android", "web_embedded") else listOf<String?>(null)
+        val clientes = if (youtube) listOf<String?>(null, "android_vr", "tv") else listOf<String?>(null)
         var ultimoErro: Throwable? = null
         val qualidades = if (item.audio || item.qualidade == "360") listOf(item.qualidade) else listOf(item.qualidade, "seguro")
         for (q in qualidades) for (cliente in clientes) {

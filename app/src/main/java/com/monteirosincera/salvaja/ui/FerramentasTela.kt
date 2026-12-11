@@ -42,7 +42,7 @@ object Perfis {
 
 /** Aba "Ferramentas". */
 @Composable
-fun FerramentasTela(aoBaixarLink: (String) -> Unit, aoAbrirSite: (String) -> Unit) {
+fun FerramentasTela(aoBaixarLink: (String) -> Unit, aoAbrirSite: (String) -> Unit, aoEntrarYoutube: () -> Unit = {}) {
     val ctx = LocalContext.current
     fun abrirFora(url: String) = runCatching {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -58,6 +58,31 @@ fun FerramentasTela(aoBaixarLink: (String) -> Unit, aoAbrirSite: (String) -> Uni
     Column(Modifier.fillMaxSize().background(Cores.Fundo).verticalScroll(rememberScrollState())) {
         Text("Ferramentas", color = Cores.Texto, fontSize = 22.sp, fontWeight = FontWeight.Medium,
             modifier = Modifier.statusBarsPadding().padding(start = 20.dp, top = 18.dp, bottom = 12.dp))
+
+        // conta do YouTube (evita o bloqueio "confirm you're not a bot")
+        Row(
+            Modifier.padding(horizontal = 14.dp).padding(bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(Cores.Cartao).padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Conta do YouTube", color = Cores.Texto, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text(
+                    if (com.monteirosincera.salvaja.ContaYoutube.conectado) "Conectada ✔ downloads sem bloqueio"
+                    else "Entre para o YouTube não bloquear os downloads",
+                    color = Cores.Suave, fontSize = 13.sp,
+                )
+            }
+            if (com.monteirosincera.salvaja.ContaYoutube.conectado) {
+                Text("Sair", color = Cores.Suave, fontSize = 15.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable { com.monteirosincera.salvaja.ContaYoutube.sair() }
+                        .padding(horizontal = 12.dp, vertical = 8.dp))
+            } else {
+                Text("Entrar", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Cores.Roxo).clickable(onClick = aoEntrarYoutube)
+                        .padding(horizontal = 16.dp, vertical = 8.dp))
+            }
+        }
 
         val itens = listOf(
             Triple("Colar link e baixar", "📋", { colar() }),

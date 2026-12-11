@@ -52,6 +52,7 @@ object Feed {
             addOption("--dump-single-json")
             addOption("--no-warnings")
             Motor.caminhoCache?.let { addOption("--cache-dir", it) }
+            ContaYoutube.caminho?.let { addOption("--cookies", it) }
         }
         val resposta = YoutubeDL.getInstance().execute(pedido)
         val json = JSONObject(resposta.out)

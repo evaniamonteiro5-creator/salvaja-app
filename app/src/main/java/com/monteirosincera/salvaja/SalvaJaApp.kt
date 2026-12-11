@@ -12,6 +12,7 @@ class SalvaJaApp : Application() {
         criarCanais()
         DownloadStore.carregar(this)
         Feed.iniciar(this)
+        ContaYoutube.iniciar(this)
         Motor.iniciar(this)
     }
 

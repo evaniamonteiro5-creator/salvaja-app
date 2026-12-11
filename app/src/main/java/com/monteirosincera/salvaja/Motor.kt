@@ -72,6 +72,7 @@ object Motor {
     /** Opções comuns. O cache guarda dados do YouTube entre um vídeo e outro (fica bem mais rápido). */
     fun basico(req: YoutubeDLRequest): YoutubeDLRequest = req.apply {
         pastaCache?.let { addOption("--cache-dir", it.absolutePath) }
+        ContaYoutube.caminho?.let { addOption("--cookies", it) }
         addOption("--no-playlist")
         addOption("--no-warnings")
         addOption("--socket-timeout", "20")
@@ -153,7 +154,9 @@ object Motor {
     fun mensagemAmigavel(e: Throwable): String {
         val t = (e.message ?: "").lowercase()
         return when {
-            "not a bot" in t || "confirm you" in t -> "O YouTube pediu verificação. Espere uns minutos e tente de novo."
+            "not a bot" in t || "confirm you" in t ->
+                if (ContaYoutube.conectado) "O YouTube pediu verificação. Espere uns minutos e tente de novo."
+                else "O YouTube pediu login. Toque em \"Entrar no YouTube\" e depois tente de novo."
             "private" in t || "sign in" in t -> "Esse vídeo é privado ou pede login."
             "unavailable" in t || "not available" in t || "404" in t -> "Vídeo indisponível."
             "unsupported url" in t -> "Esse link não tem vídeo para baixar."
