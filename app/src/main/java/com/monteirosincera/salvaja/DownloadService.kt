@@ -61,16 +61,7 @@ class DownloadService : Service() {
         val pasta = File(cacheDir, "baixando/${item.id}").apply { deleteRecursively(); mkdirs() }
         try {
             Motor.aguardar()
-            try {
-                executar(item, pasta, item.qualidade)
-            } catch (e: Throwable) {
-                if (DownloadStore.item(item.id)?.estado == Estado.CANCELADO) throw e
-                // qualidade alta falhou: tenta de novo sozinho com o arquivo pronto de 360p
-                if (item.audio || item.qualidade == "360") throw e
-                android.util.Log.w("SalvaJa", "falhou em ${item.qualidade}, tentando 360p", e)
-                pasta.deleteRecursively(); pasta.mkdirs()
-                executar(item, pasta, "seguro")
-            }
+            baixarComTentativas(item, pasta)
 
             if (DownloadStore.item(item.id)?.estado == Estado.CANCELADO) return
             mostrar(NOTIF_PROGRESSO, notificacao(item.titulo, "Salvando…", -1))
@@ -98,13 +89,42 @@ class DownloadService : Service() {
         }
     }
 
+    /**
+     * O YouTube às vezes bloqueia (erro 403) um tipo de "cliente". Quando isso acontece,
+     * o app tenta sozinho outros clientes, e por último a qualidade 360p.
+     */
+    private fun baixarComTentativas(item: DownloadItem, pasta: File) {
+        val youtube = Sites.siteDe(item.url)?.nome == "YouTube"
+        val clientes = if (youtube) listOf<String?>(null, "android_vr", "web", "tv", "android", "web_embedded") else listOf<String?>(null)
+        var ultimoErro: Throwable? = null
+        val qualidades = if (item.audio || item.qualidade == "360") listOf(item.qualidade) else listOf(item.qualidade, "seguro")
+        for (q in qualidades) for (cliente in clientes) {
+            if (DownloadStore.item(item.id)?.estado == Estado.CANCELADO) throw ultimoErro ?: IllegalStateException("cancelado")
+            try {
+                pasta.deleteRecursively(); pasta.mkdirs()
+                executar(item, pasta, q, cliente)
+                return
+            } catch (e: Throwable) {
+                ultimoErro = e
+                val t = (e.message ?: "").lowercase()
+                android.util.Log.w("SalvaJa", "falhou (qualidade=$q cliente=$cliente)", e)
+                val bloqueio = "403" in t || "forbidden" in t || "po token" in t || "requested format" in t ||
+                    "empty" in t || "unable to download" in t
+                if (!bloqueio) throw e
+                DownloadStore.atualizar(item.id, salvarAgora = false) { it.copy(velocidade = "Tentando outro jeito…", progresso = 0f) }
+            }
+        }
+        throw ultimoErro ?: IllegalStateException("falhou")
+    }
+
     private val regexVelocidade = Regex("""at\s+([\d.]+\s*[KMG]i?B/s)""")
 
-    private fun executar(item: DownloadItem, pasta: File, qualidade: String) {
+    private fun executar(item: DownloadItem, pasta: File, qualidade: String, cliente: String?) {
         val pedido = Motor.basico(YoutubeDLRequest(item.url)).apply {
             addOption("--no-mtime")
             addOption("--restrict-filenames")
             addOption("-N", "4") // baixa 4 pedaços ao mesmo tempo
+            if (cliente != null) addOption("--extractor-args", "youtube:player_client=$cliente")
             addOption("-o", pasta.absolutePath + "/%(title).70B.%(ext)s")
             when (qualidade) {
                 "mp3" -> {
@@ -131,7 +151,8 @@ class DownloadService : Service() {
             val agora = System.currentTimeMillis()
             if (agora - ultimaNotificacao > 700) {
                 ultimaNotificacao = agora
-                mostrar(NOTIF_PROGRESSO, notificacao(item.titulo, "${p.toInt()}%  $vel", p.toInt()))
+                val falta = if (eta > 0) " · falta ${com.monteirosincera.salvaja.ui.formatarTempo(eta)}" else ""
+                mostrar(NOTIF_PROGRESSO, notificacao(item.titulo, "${p.toInt()}% · $vel$falta", p.toInt()))
             }
         }
     }

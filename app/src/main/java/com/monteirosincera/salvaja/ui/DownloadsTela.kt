@@ -149,7 +149,11 @@ private fun LinhaBaixando(i: DownloadItem) {
                         color = Cores.Roxo, trackColor = Cores.Borda)
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         Text(i.velocidade.ifBlank { "Conectando…" }, color = Cores.RoxoClaro, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        Text("%.1f%%".format(i.progresso).replace('.', ','), color = Cores.Suave, fontSize = 14.sp)
+                        Text(
+                            (if (i.eta > 0) "falta ${formatarTempo(i.eta)}  ·  " else "") +
+                                "%.1f%%".format(i.progresso).replace('.', ','),
+                            color = Cores.Suave, fontSize = 14.sp,
+                        )
                     }
                 }
             }

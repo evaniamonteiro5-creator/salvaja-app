@@ -82,11 +82,11 @@ object Motor {
     /** Os sites mudam sempre; o yt-dlp é atualizado no máximo 1x por dia. */
     private fun atualizarSePreciso(ctx: Context) {
         val prefs = ctx.getSharedPreferences("motor", Context.MODE_PRIVATE)
-        val ultima = prefs.getLong("ultima_atualizacao", 0)
-        if (System.currentTimeMillis() - ultima < 24 * 60 * 60 * 1000L) return
+        val ultima = prefs.getLong("ultima_atualizacao_nightly", 0)
+        if (System.currentTimeMillis() - ultima < 12 * 60 * 60 * 1000L) return
         try {
-            YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.STABLE)
-            prefs.edit().putLong("ultima_atualizacao", System.currentTimeMillis()).apply()
+            YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.NIGHTLY)
+            prefs.edit().putLong("ultima_atualizacao_nightly", System.currentTimeMillis()).apply()
         } catch (_: Throwable) { /* sem internet: tenta na próxima */ }
     }
 
