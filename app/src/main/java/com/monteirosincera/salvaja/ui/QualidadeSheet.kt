@@ -67,12 +67,12 @@ fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFecha
         }
     }
 
-    ModalBottomSheet(onDismissRequest = aoFechar, sheetState = folha, containerColor = Color.White) {
+    ModalBottomSheet(onDismissRequest = aoFechar, sheetState = folha, containerColor = Cores.Cartao) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).navigationBarsPadding().padding(bottom = 16.dp)) {
             val i = info
             when {
                 erro != null -> {
-                    Text("Ops!", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("Ops!", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Cores.Texto)
                     Text(erro!!, color = Cores.Suave, modifier = Modifier.padding(vertical = 8.dp))
                     if (detalhe.isNotBlank()) Text("Detalhe: $detalhe", color = Cores.Suave, fontSize = 11.sp,
                         modifier = Modifier.padding(bottom = 8.dp))
@@ -97,12 +97,12 @@ fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFecha
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(i.titulo, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text(i.titulo, color = Cores.Texto, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                             if (i.autor.isNotBlank()) Text(i.autor, color = Cores.Suave, fontSize = 13.sp, maxLines = 1)
                         }
                     }
 
-                    Text("Vídeo", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+                    Text("Vídeo (MP4)", color = Cores.Texto, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
                     i.opcoes.filter { !it.audio }.chunked(3).forEach { linha ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                             linha.forEach { o ->
@@ -110,7 +110,7 @@ fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFecha
                                     onClick = { aoEscolher(i, o) },
                                     modifier = Modifier.weight(1f).height(52.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, Color(0xFFDDD3FA)),
+                                    border = BorderStroke(1.dp, Cores.Borda),
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Text(o.rotulo, fontWeight = FontWeight.Bold, color = Cores.Texto)
@@ -122,7 +122,7 @@ fun QualidadeSheet(link: String, aoEscolher: (InfoVideo, Opcao) -> Unit, aoFecha
                         }
                     }
 
-                    Text("Música", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
+                    Text("Música (MP3)", color = Cores.Texto, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
                     i.opcoes.filter { it.audio }.forEach { o ->
                         Button(
                             onClick = { aoEscolher(i, o) },

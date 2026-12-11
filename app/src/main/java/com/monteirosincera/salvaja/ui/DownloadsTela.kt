@@ -33,10 +33,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -66,52 +62,67 @@ import com.monteirosincera.salvaja.EspacoAnuncio
 import com.monteirosincera.salvaja.Estado
 import com.monteirosincera.salvaja.Tocador
 
+/** Abas no topo, no mesmo estilo da aba Baixar. */
 @Composable
-fun CabecalhoAba(titulo: String) {
-    Box(Modifier.fillMaxWidth().background(Cores.Cabecalho).statusBarsPadding().height(56.dp).padding(horizontal = 16.dp),
-        contentAlignment = Alignment.CenterStart) {
-        Text(titulo, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+fun AbasTopo(abas: List<String>, atual: Int, aoEscolher: (Int) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(top = 10.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        abas.forEachIndexed { i, nome ->
+            Column(
+                Modifier.clickable { aoEscolher(i) }.padding(horizontal = 14.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(nome, fontSize = 19.sp, color = if (atual == i) Cores.Texto else Cores.Suave)
+                Spacer(Modifier.height(6.dp))
+                Box(Modifier.size(width = if (atual == i) 40.dp else 0.dp, height = 3.dp).clip(RoundedCornerShape(2.dp))
+                    .background(Cores.Roxo))
+            }
+        }
     }
 }
 
+/** Aba "Reproduzir": Baixando · Vídeos · Músicas */
 @Composable
-fun DownloadsTela() {
+fun ReproduzirTela() {
     val itens by DownloadStore.itens.collectAsState()
     var aba by rememberSaveable { mutableIntStateOf(0) }
     val emAndamento = itens.filter { it.estado == Estado.FILA || it.estado == Estado.BAIXANDO || it.estado == Estado.ERRO }
     val videos = itens.filter { it.estado == Estado.CONCLUIDO && !it.audio }
+    val musicas = itens.filter { it.estado == Estado.CONCLUIDO && it.audio }
 
-    Column(Modifier.fillMaxSize()) {
-        CabecalhoAba("Downloads")
-        TabRow(
-            selectedTabIndex = aba, containerColor = Color.White, contentColor = Cores.Roxo,
-            indicator = { pos -> TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(pos[aba]), color = Cores.Roxo) },
-        ) {
-            Tab(aba == 0, { aba = 0 }, text = { Text("Baixando (${emAndamento.size})") })
-            Tab(aba == 1, { aba = 1 }, text = { Text("Vídeos (${videos.size})") })
+    Column(Modifier.fillMaxSize().background(Cores.Fundo)) {
+        AbasTopo(
+            listOf("Baixando" + if (emAndamento.isNotEmpty()) " (${emAndamento.size})" else "", "Vídeos", "Músicas"),
+            aba,
+        ) { aba = it }
+        when (aba) {
+            0 -> ListaAndamento(emAndamento)
+            1 -> ListaConcluidos(videos, video = true)
+            else -> ListaConcluidos(musicas, video = false)
         }
-        if (aba == 0) ListaAndamento(emAndamento) else ListaConcluidos(videos, video = true)
     }
 }
 
 @Composable
 private fun ListaAndamento(itens: List<DownloadItem>) {
     val ctx = LocalContext.current
-    if (itens.isEmpty()) return Vazio("Nenhum download agora.\nAbra um site no Início e toque no botão roxo.")
+    if (itens.isEmpty()) return Vazio("Nenhum download agora.\nNa aba Baixar, toque na setinha de um vídeo.")
     LazyColumn(contentPadding = PaddingValues(vertical = 6.dp)) {
         itemsIndexed(itens, key = { _, i -> i.id }) { _, i ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Capa(i)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(i.titulo, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text(i.titulo, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Cores.Texto)
                     Spacer(Modifier.height(6.dp))
                     when (i.estado) {
                         Estado.ERRO -> Text(i.erro ?: "Erro", color = Cores.Erro, fontSize = 12.sp)
                         Estado.FILA -> Text("Na fila · ${i.rotulo}", color = Cores.Suave, fontSize = 12.sp)
                         else -> {
                             LinearProgressIndicator(progress = { i.progresso / 100f }, modifier = Modifier.fillMaxWidth(),
-                                color = Cores.Roxo, trackColor = Color(0xFFE9E3FB))
+                                color = Cores.Roxo, trackColor = Cores.Borda)
                             Text(
                                 "${i.progresso.toInt()}% · ${i.rotulo}" + (if (i.eta > 0) " · falta ${formatarTempo(i.eta)}" else ""),
                                 color = Cores.Suave, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp),
@@ -148,7 +159,7 @@ fun ListaConcluidos(itens: List<DownloadItem>, video: Boolean) {
                 Capa(i, mostrarPlay = true)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(i.titulo, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Text(i.titulo, maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Cores.Texto)
                     Text(listOf(i.rotulo, formatarTamanho(i.tamanho)).filter { it.isNotBlank() }.joinToString(" · "),
                         color = Cores.Suave, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                 }
@@ -173,7 +184,7 @@ fun ListaConcluidos(itens: List<DownloadItem>, video: Boolean) {
 
 @Composable
 private fun Capa(i: DownloadItem, mostrarPlay: Boolean = false) {
-    Box(Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF2B1760)),
+    Box(Modifier.size(width = 112.dp, height = 63.dp).clip(RoundedCornerShape(8.dp)).background(Cores.Cartao),
         contentAlignment = Alignment.Center) {
         AsyncImage(model = i.capa, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         if (mostrarPlay) Box(Modifier.size(28.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .5f)),

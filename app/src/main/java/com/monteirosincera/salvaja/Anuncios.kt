@@ -12,10 +12,9 @@ import androidx.compose.ui.unit.dp
  * ESPAÇOS DE ANÚNCIO
  *
  * Ficam em lugares que não atrapalham:
- *  - INICIO_RODAPE   → fim da tela inicial, abaixo dos sites
+ *  - LISTA_DOWNLOADS → um banner a cada 8 vídeos (aba YouTube e resultados da pesquisa)
+ *  - MUSICA_LISTA    → um banner no fim da aba Música
  *  - QUALIDADE       → embaixo das opções de qualidade (depois dos botões)
- *  - LISTA_DOWNLOADS → um banner entre os vídeos baixados (a cada 8 itens)
- *  - MUSICA_LISTA    → um banner entre as músicas (a cada 8 itens)
  *
  * Nada de anúncio em tela cheia ao abrir o app, nem no meio do download,
  * nem por cima do vídeo.

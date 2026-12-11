@@ -131,3 +131,52 @@ class EstadoNavegador {
         podeVoltar = v.canGoBack()
     }
 }
+
+/** Navegador dos outros sites (TikTok, Instagram...), com o botão Baixar sempre no canto. */
+@Composable
+fun NavegadorTela(estado: EstadoNavegador, aoBaixar: (String) -> Unit, aoFechar: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    BackHandler { if (!estado.voltar()) aoFechar() }
+    val ehVideo = Sites.pareceVideo(estado.url)
+
+    Column(Modifier.fillMaxSize().background(Cores.Fundo)) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = { if (!estado.voltar()) aoFechar() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar", tint = Cores.Texto)
+            }
+            Column(
+                Modifier.weight(1f).background(Cores.Borda, RoundedCornerShape(20.dp))
+                    .padding(horizontal = 14.dp, vertical = 6.dp)
+            ) {
+                Text(estado.titulo.ifBlank { "Carregando…" }, color = Cores.Texto, fontSize = 14.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(Uri.parse(estado.url).host ?: "", color = Cores.Suave, fontSize = 11.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            IconButton(onClick = { estado.recarregar() }) { Icon(Icons.Filled.Refresh, "Recarregar", tint = Cores.Texto) }
+            IconButton(onClick = aoFechar) { Icon(Icons.Filled.Home, "Início", tint = Cores.Texto) }
+        }
+        if (estado.carregando > 0f) {
+            LinearProgressIndicator(progress = { estado.carregando }, modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = Cores.Roxo, trackColor = Color.Transparent)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            AndroidView(factory = { estado.webView(it) }, modifier = Modifier.fillMaxSize())
+            androidx.compose.material3.ExtendedFloatingActionButton(
+                onClick = {
+                    if (ehVideo) aoBaixar(estado.url)
+                    else android.widget.Toast.makeText(ctx, "Abra um vídeo e toque em Baixar", android.widget.Toast.LENGTH_SHORT).show()
+                },
+                containerColor = if (ehVideo) Cores.Roxo else Cores.RoxoEscuro,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(28.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
+                icon = { Icon(painterResource(R.drawable.ic_baixar), null, Modifier.size(24.dp)) },
+                text = { Text("Baixar", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+            )
+        }
+    }
+}

@@ -39,23 +39,13 @@ import com.monteirosincera.salvaja.PlayerActivity
 import com.monteirosincera.salvaja.R
 import com.monteirosincera.salvaja.Tocador
 
-@Composable
-fun MusicaTela() {
-    val itens by DownloadStore.itens.collectAsState()
-    val musicas = itens.filter { it.estado == Estado.CONCLUIDO && it.audio }
-    Column(Modifier.fillMaxSize()) {
-        CabecalhoAba("Música")
-        ListaConcluidos(musicas, video = false)
-    }
-}
-
 /** Barrinha do player que fica em cima das abas (toca com a tela desligada). */
 @Composable
 fun MiniPlayer() {
     if (!Tocador.temMidia) return
     val ctx = LocalContext.current
     Row(
-        Modifier.fillMaxWidth().background(Color(0xFF2B1760))
+        Modifier.fillMaxWidth().background(Cores.Cartao)
             .clickable { if (Tocador.ehVideo) ctx.startActivity(Intent(ctx, PlayerActivity::class.java)) }
             .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

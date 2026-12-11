@@ -18,7 +18,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -39,17 +45,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.monteirosincera.salvaja.ui.Cores
-import com.monteirosincera.salvaja.ui.DownloadsTela
+import com.monteirosincera.salvaja.ui.ReproduzirTela
+import com.monteirosincera.salvaja.ui.BaixarTela
+import com.monteirosincera.salvaja.ui.PesquisaTela
+import com.monteirosincera.salvaja.ui.FerramentasTela
+import com.monteirosincera.salvaja.ui.NavegadorTela
 import com.monteirosincera.salvaja.ui.EstadoNavegador
-import com.monteirosincera.salvaja.ui.InicioTela
 import com.monteirosincera.salvaja.ui.MiniPlayer
-import com.monteirosincera.salvaja.ui.MusicaTela
 import com.monteirosincera.salvaja.ui.QualidadeSheet
 import com.monteirosincera.salvaja.ui.TemaSalvaJa
 
 class MainActivity : ComponentActivity() {
 
-    private var aba by mutableStateOf("inicio")
+    private var aba by mutableStateOf("baixar")
+    private var pesquisando by mutableStateOf(false)
+    private var navegadorAberto by mutableStateOf(false)
     private var linkParaBaixar by mutableStateOf<String?>(null)
     private var linkCopiado by mutableStateOf<String?>(null)
     private var ultimoCopiadoVisto: String? = null
@@ -81,11 +91,10 @@ class MainActivity : ComponentActivity() {
     /** Link recebido pelo "Compartilhar → SalvaJá" ou pela notificação. */
     private fun tratarIntent(i: Intent?) {
         i ?: return
-        i.getStringExtra(EXTRA_ABA)?.let { aba = it }
-        i.getStringExtra("salvaja_pesquisa")?.let { aba = "inicio"; navegador.abrir(Sites.pesquisaYoutube(it)) }
+        i.getStringExtra(EXTRA_ABA)?.let { aba = it; navegadorAberto = false; pesquisando = false }
         if (i.action == Intent.ACTION_SEND) {
             val link = Sites.extrairLink(i.getStringExtra(Intent.EXTRA_TEXT))
-            if (link != null) { aba = "inicio"; linkParaBaixar = link }
+            if (link != null) linkParaBaixar = link
             else Toast.makeText(this, "Não achei um link nisso que você compartilhou.", Toast.LENGTH_SHORT).show()
         }
     }
@@ -119,42 +128,67 @@ class MainActivity : ComponentActivity() {
         val itens by DownloadStore.itens.collectAsState()
         val baixando = itens.count { it.estado == Estado.FILA || it.estado == Estado.BAIXANDO }
 
-        Scaffold(
-            containerColor = Cores.Fundo,
-            bottomBar = {
-                Column {
-                    MiniPlayer()
-                    NavigationBar(containerColor = Color.White) {
-                        val cores = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Cores.Roxo, selectedTextColor = Cores.Roxo,
-                            indicatorColor = Color(0xFFEDE5FF),
-                        )
-                        NavigationBarItem(aba == "inicio", { aba = "inicio" },
-                            icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Início") }, colors = cores)
-                        NavigationBarItem(aba == "musica", { aba = "musica" },
-                            icon = { Icon(painterResource(R.drawable.ic_musica), null, Modifier.size(24.dp)) },
-                            label = { Text("Música") }, colors = cores)
-                        NavigationBarItem(aba == "downloads", { aba = "downloads" },
-                            icon = {
-                                BadgedBox(badge = { if (baixando > 0) Badge { Text("$baixando") } }) {
-                                    Icon(painterResource(R.drawable.ic_baixar), null, Modifier.size(24.dp))
+        val abrirSite: (String) -> Unit = { navegador.abrir(it); navegadorAberto = true }
+        val baixarCard: (com.monteirosincera.salvaja.VideoCard) -> Unit = { linkParaBaixar = it.url }
+
+        when {
+            navegadorAberto -> NavegadorTela(navegador, aoBaixar = { linkParaBaixar = it }, aoFechar = { navegadorAberto = false })
+            pesquisando -> PesquisaTela(
+                aoVoltar = { pesquisando = false },
+                aoBaixar = baixarCard,
+                aoBaixarLink = { linkParaBaixar = it },
+                aoAbrirSite = abrirSite,
+            )
+            else -> Scaffold(
+                containerColor = Cores.Fundo,
+                bottomBar = {
+                    Column {
+                        linkCopiado?.let { l ->
+                            androidx.compose.foundation.layout.Row(
+                                Modifier.fillMaxWidth().background(Cores.Cartao).padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Link copiado", color = Cores.Texto, fontSize = 14.sp)
+                                    Text(l, color = Cores.Suave, fontSize = 12.sp, maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
-                            },
-                            label = { Text("Downloads") }, colors = cores)
+                                androidx.compose.material3.TextButton(onClick = { linkCopiado = null; linkParaBaixar = l }) {
+                                    Text("Baixar", color = Cores.RoxoClaro, fontSize = 15.sp)
+                                }
+                                androidx.compose.material3.TextButton(onClick = { linkCopiado = null }) {
+                                    Text("✕", color = Cores.Suave)
+                                }
+                            }
+                        }
+                        MiniPlayer()
+                        NavigationBar(containerColor = Cores.Fundo) {
+                            val cores = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Cores.Texto, selectedTextColor = Cores.Texto,
+                                unselectedIconColor = Cores.Suave, unselectedTextColor = Cores.Suave,
+                                indicatorColor = Color.Transparent,
+                            )
+                            NavigationBarItem(aba == "baixar", { aba = "baixar" },
+                                icon = { Icon(Icons.Filled.Search, null, Modifier.size(28.dp)) }, label = { Text("Baixar") }, colors = cores)
+                            NavigationBarItem(aba == "reproduzir", { aba = "reproduzir" },
+                                icon = {
+                                    BadgedBox(badge = { if (baixando > 0) Badge(containerColor = Cores.Roxo) { Text("$baixando") } }) {
+                                        Icon(Icons.Filled.PlayArrow, null, Modifier.size(28.dp))
+                                    }
+                                },
+                                label = { Text("Reproduzir") }, colors = cores)
+                            NavigationBarItem(aba == "ferramentas", { aba = "ferramentas" },
+                                icon = { Icon(Icons.Filled.Build, null, Modifier.size(26.dp)) }, label = { Text("Ferramentas") }, colors = cores)
+                        }
                     }
-                }
-            },
-        ) { espaco ->
-            Box(Modifier.fillMaxSize().padding(bottom = espaco.calculateBottomPadding())) {
-                when (aba) {
-                    "musica" -> MusicaTela()
-                    "downloads" -> DownloadsTela()
-                    else -> InicioTela(
-                        nav = navegador,
-                        linkCopiado = linkCopiado,
-                        aoFecharCopiado = { linkCopiado = null },
-                        aoBaixarLink = { linkCopiado = null; linkParaBaixar = it },
-                    )
+                },
+            ) { espaco ->
+                Box(Modifier.fillMaxSize().padding(bottom = espaco.calculateBottomPadding())) {
+                    when (aba) {
+                        "reproduzir", "downloads", "musica" -> ReproduzirTela()
+                        "ferramentas" -> FerramentasTela(aoBaixarLink = { linkParaBaixar = it }, aoAbrirSite = abrirSite)
+                        else -> BaixarTela(aoPesquisar = { pesquisando = true }, aoBaixar = baixarCard, aoAbrirSite = abrirSite)
+                    }
                 }
             }
         }

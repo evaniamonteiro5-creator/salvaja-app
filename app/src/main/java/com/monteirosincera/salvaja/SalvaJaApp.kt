@@ -11,6 +11,7 @@ class SalvaJaApp : Application() {
         registrarErros()
         criarCanais()
         DownloadStore.carregar(this)
+        Feed.iniciar(this)
         Motor.iniciar(this)
     }
 
