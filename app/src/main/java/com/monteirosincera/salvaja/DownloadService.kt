@@ -120,7 +120,14 @@ class DownloadService : Service() {
     private val regexVelocidade = Regex("""at\s+([\d.]+\s*[KMG]i?B/s)""")
 
     private fun executar(item: DownloadItem, pasta: File, qualidade: String, cliente: String?) {
-        val pedido = Motor.basico(YoutubeDLRequest(item.url)).apply {
+        // Reaproveita o que já foi lido quando a janela de qualidade abriu (começa na hora)
+        val info = if (cliente == null) {
+            runCatching { kotlinx.coroutines.runBlocking { Motor.info(item.url) } }
+            Motor.arquivoInfo(item.url)
+        } else null
+        val base = if (info != null) YoutubeDLRequest(emptyList<String>()).apply { addOption("--load-info-json", info.absolutePath) }
+                   else YoutubeDLRequest(item.url)
+        val pedido = Motor.basico(base).apply {
             addOption("--no-mtime")
             addOption("--restrict-filenames")
             addOption("-N", "4") // baixa 4 pedaços ao mesmo tempo

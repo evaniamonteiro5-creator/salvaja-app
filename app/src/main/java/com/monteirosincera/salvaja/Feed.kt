@@ -46,6 +46,15 @@ object Feed {
         memoria[busca] ?: runCatching { ler(arquivo(busca).readText()) }.getOrNull()?.also { memoria[busca] = it }
 
     suspend fun buscar(busca: String, quantidade: Int = 20): List<VideoCard> = withContext(Dispatchers.IO) {
+        // 1º: pesquisa rápida direto no YouTube (1-2 segundos)
+        val rapida = runCatching { BuscaRapida.buscar(busca, quantidade) }
+            .onFailure { android.util.Log.w("SalvaJa", "busca rápida falhou", it) }.getOrNull()
+        if (!rapida.isNullOrEmpty()) {
+            memoria[busca] = rapida
+            runCatching { arquivo(busca).writeText(salvar(rapida)) }
+            return@withContext rapida
+        }
+        // 2º: se não deu, usa o motor (mais lento)
         Motor.aguardar()
         val pedido = YoutubeDLRequest("ytsearch$quantidade:$busca").apply {
             addOption("--flat-playlist")

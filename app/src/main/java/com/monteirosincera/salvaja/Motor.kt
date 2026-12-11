@@ -7,6 +7,7 @@ import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -57,12 +58,14 @@ object Motor {
     fun iniciar(ctx: Context) {
         val app = ctx.applicationContext
         pastaCache = File(app.filesDir, "ytdlp-cache").apply { mkdirs() }
+        pastaInfo = File(app.cacheDir, "info").apply { mkdirs() }
         escopo.launch {
             try {
                 YoutubeDL.getInstance().init(app)
                 FFmpeg.getInstance().init(app)
                 _pronto.value = true
                 atualizarSePreciso(app)
+                aquecer(app)
             } catch (e: Throwable) {
                 erroInicio = e.message ?: e.toString()
             }
@@ -91,23 +94,55 @@ object Motor {
         } catch (_: Throwable) { /* sem internet: tenta na próxima */ }
     }
 
+    /**
+     * "Aquece" o motor: lê um vídeo curtinho em segundo plano para guardar no cache
+     * os dados do YouTube. Assim o primeiro download da pessoa já começa rápido.
+     */
+    private fun aquecer(ctx: Context) {
+        val prefs = ctx.getSharedPreferences("motor", Context.MODE_PRIVATE)
+        if (System.currentTimeMillis() - prefs.getLong("ultimo_aquecimento", 0) < 3 * 60 * 60 * 1000L) return
+        runCatching {
+            val req = basico(YoutubeDLRequest("https://www.youtube.com/watch?v=jNQXAC9IVRw")).apply {
+                addOption("--simulate"); addOption("--quiet")
+            }
+            YoutubeDL.getInstance().execute(req)
+            prefs.edit().putLong("ultimo_aquecimento", System.currentTimeMillis()).apply()
+        }
+    }
+
     suspend fun aguardar() {
         if (erroInicio != null) throw IllegalStateException("O motor não iniciou: $erroInicio")
         pronto.first { it }
     }
 
     private val cacheInfo = HashMap<String, InfoVideo>()
+    private val emAndamento = HashMap<String, kotlinx.coroutines.Deferred<InfoVideo>>()
+    private var pastaInfo: File? = null
+
+    /** Arquivo com tudo que o motor leu do vídeo (reaproveitado no download, sem ler de novo). */
+    fun arquivoInfo(url: String): File? = pastaInfo?.let { File(it, url.hashCode().toString() + ".json") }
+        ?.takeIf { it.exists() && System.currentTimeMillis() - it.lastModified() < 2 * 60 * 60 * 1000L }
+
+    /** Lê o vídeo uma vez só: se já está lendo, espera a mesma leitura. */
+    suspend fun info(url: String): InfoVideo {
+        cacheInfo[url]?.let { return it }
+        val tarefa = synchronized(emAndamento) {
+            emAndamento.getOrPut(url) { escopo.async { lerInfo(url) } }
+        }
+        return try { tarefa.await() } finally { synchronized(emAndamento) { if (tarefa.isCompleted) emAndamento.remove(url) } }
+    }
 
     private data class Fmt(
         val id: String, val altura: Int, val video: Boolean, val audio: Boolean,
         val ext: String, val tam: Long, val tbr: Double,
     )
 
-    suspend fun info(url: String): InfoVideo = withContext(Dispatchers.IO) {
-        cacheInfo[url]?.let { return@withContext it }
+    private suspend fun lerInfo(url: String): InfoVideo = withContext(Dispatchers.IO) {
         aguardar()
         val req = basico(YoutubeDLRequest(url)).apply { addOption("-J") }
-        val j = JSONObject(YoutubeDL.getInstance().execute(req).out)
+        val bruto = YoutubeDL.getInstance().execute(req).out
+        val j = JSONObject(bruto)
+        runCatching { pastaInfo?.let { File(it, url.hashCode().toString() + ".json").writeText(bruto) } }
         val formatos = j.optJSONArray("formats")
         val lista = mutableListOf<Fmt>()
         if (formatos != null) for (k in 0 until formatos.length()) {
