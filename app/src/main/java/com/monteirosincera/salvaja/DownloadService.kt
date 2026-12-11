@@ -95,7 +95,7 @@ class DownloadService : Service() {
      */
     private fun baixarComTentativas(item: DownloadItem, pasta: File) {
         val youtube = Sites.siteDe(item.url)?.nome == "YouTube"
-        val clientes = if (youtube) listOf<String?>(null, "android_vr", "tv") else listOf<String?>(null)
+        val clientes = if (youtube) listOf<String?>(null, "padrao", "tv") else listOf<String?>(null)
         var ultimoErro: Throwable? = null
         val qualidades = if (item.audio || item.qualidade == "360") listOf(item.qualidade) else listOf(item.qualidade, "seguro")
         for (q in qualidades) for (cliente in clientes) {
@@ -127,11 +127,12 @@ class DownloadService : Service() {
         } else null
         val base = if (info != null) YoutubeDLRequest(emptyList<String>()).apply { addOption("--load-info-json", info.absolutePath) }
                    else YoutubeDLRequest(item.url)
+        val clienteYt = cliente?.takeIf { it != "padrao" }
         val pedido = Motor.basico(base).apply {
             addOption("--no-mtime")
             addOption("--restrict-filenames")
             addOption("-N", "4") // baixa 4 pedaços ao mesmo tempo
-            if (cliente != null) addOption("--extractor-args", "youtube:player_client=$cliente")
+            if (clienteYt != null) addOption("--extractor-args", "youtube:player_client=$clienteYt")
             addOption("-o", pasta.absolutePath + "/%(title).70B.%(ext)s")
             when (qualidade) {
                 "mp3" -> {

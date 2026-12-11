@@ -3,6 +3,7 @@ name: Gerar APK
 on:
   push:
     branches: [main]
+    paths-ignore: ["site/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -47,6 +48,9 @@ jobs:
           V="1.0.${{ github.run_number }}"
           cp app/build/outputs/apk/release/app-arm64-v8a-release.apk "saida/SalvaJa-$V-celulares-novos.apk"
           cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk "saida/SalvaJa-$V-celulares-antigos.apk"
+          # nomes fixos: o site sempre aponta para a versão mais nova
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk saida/SalvaJa.apk
+          cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk saida/SalvaJa-celulares-antigos.apk
           ls -la saida
 
       - uses: actions/upload-artifact@v4

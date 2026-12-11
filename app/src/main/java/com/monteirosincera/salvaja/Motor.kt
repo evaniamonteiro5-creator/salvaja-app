@@ -73,9 +73,9 @@ object Motor {
     }
 
     /** Opções comuns. O cache guarda dados do YouTube entre um vídeo e outro (fica bem mais rápido). */
-    fun basico(req: YoutubeDLRequest): YoutubeDLRequest = req.apply {
+    fun basico(req: YoutubeDLRequest, comConta: Boolean = true): YoutubeDLRequest = req.apply {
         pastaCache?.let { addOption("--cache-dir", it.absolutePath) }
-        ContaYoutube.caminho?.let { addOption("--cookies", it) }
+        if (comConta) ContaYoutube.caminho?.let { addOption("--cookies", it) }
         addOption("--no-playlist")
         addOption("--no-warnings")
         addOption("--socket-timeout", "20")
@@ -139,8 +139,7 @@ object Motor {
 
     private suspend fun lerInfo(url: String): InfoVideo = withContext(Dispatchers.IO) {
         aguardar()
-        val req = basico(YoutubeDLRequest(url)).apply { addOption("-J") }
-        val bruto = YoutubeDL.getInstance().execute(req).out
+        val bruto = lerRapido(url) ?: YoutubeDL.getInstance().execute(basico(YoutubeDLRequest(url)).apply { addOption("-J") }).out
         val j = JSONObject(bruto)
         runCatching { pastaInfo?.let { File(it, url.hashCode().toString() + ".json").writeText(bruto) } }
         val formatos = j.optJSONArray("formats")
@@ -178,6 +177,23 @@ object Motor {
             alturaMax = lista.filter { it.video }.maxOfOrNull { it.altura } ?: 0,
             tamanhos = tamanhos,
         ).also { cacheInfo[url] = it }
+    }
+
+    /**
+     * Jeito rápido do YouTube: pede o vídeo como "app de óculos VR", que vem sem o
+     * desafio que o celular leva ~30 s para resolver. Se não der, usa o jeito normal.
+     */
+    private fun lerRapido(url: String): String? {
+        if (Sites.siteDe(url)?.nome != "YouTube") return null
+        return runCatching {
+            val req = basico(YoutubeDLRequest(url), comConta = false).apply {
+                addOption("--extractor-args", "youtube:player_client=android_vr")
+                addOption("-J")
+            }
+            val out = YoutubeDL.getInstance().execute(req).out
+            val formatos = JSONObject(out).optJSONArray("formats")
+            out.takeIf { formatos != null && formatos.length() > 3 }
+        }.onFailure { android.util.Log.w("SalvaJa", "jeito rápido falhou, usando o normal", it) }.getOrNull()
     }
 
     /** Linha principal do erro (para mostrar como "detalhe"). */
