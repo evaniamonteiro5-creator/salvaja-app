@@ -1,4 +1,4 @@
-name: Publicar site
+name: Publicar site (Cloudflare)
 
 on:
   push:
@@ -8,24 +8,24 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: site
-  cancel-in-progress: true
+  deployments: write
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Criar o projeto "baixaja" (só na primeira vez)
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
         with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create baixaja --production-branch=main
+      - name: Publicar o site
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=baixaja --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
