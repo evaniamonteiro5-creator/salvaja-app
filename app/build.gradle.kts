@@ -4,9 +4,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Assinatura: vem dos "Secrets" do GitHub. Sem eles, usa a assinatura de teste.
+// Assinatura fixa: vem dos Secrets SALVAJA_CHAVE e SALVAJA_SENHA do GitHub.
+// Sem eles, usa a assinatura de teste (aí não atualiza por cima).
 val chaveArquivo = System.getenv("SALVAJA_KEYSTORE")
-val temAssinatura = !chaveArquivo.isNullOrBlank() && file(chaveArquivo).exists()
+val senhaAssinatura = System.getenv("SALVAJA_SENHA")
+val temAssinatura = !chaveArquivo.isNullOrBlank() && file(chaveArquivo).exists() && !senhaAssinatura.isNullOrBlank()
 
 android {
     namespace = "com.monteirosincera.salvaja"
@@ -24,9 +26,10 @@ android {
         if (temAssinatura) {
             create("lancamento") {
                 storeFile = file(chaveArquivo!!)
-                storePassword = System.getenv("SALVAJA_KEYSTORE_SENHA")
-                keyAlias = System.getenv("SALVAJA_KEY_ALIAS")
-                keyPassword = System.getenv("SALVAJA_KEY_SENHA")
+                storeType = "pkcs12"
+                storePassword = senhaAssinatura
+                keyAlias = "salvaja"
+                keyPassword = senhaAssinatura
             }
         }
     }

@@ -24,20 +24,18 @@ jobs:
 
       - name: Preparar assinatura
         env:
-          KEYSTORE_B64: ${{ secrets.SALVAJA_KEYSTORE_B64 }}
+          CHAVE: ${{ secrets.SALVAJA_CHAVE }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/salvaja.jks"
-            echo "SALVAJA_KEYSTORE=$RUNNER_TEMP/salvaja.jks" >> "$GITHUB_ENV"
+          if [ -n "$CHAVE" ]; then
+            echo "$CHAVE" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/salvaja.p12"
+            echo "SALVAJA_KEYSTORE=$RUNNER_TEMP/salvaja.p12" >> "$GITHUB_ENV"
           else
-            echo "Sem chave de assinatura nos Secrets: usando assinatura de teste."
+            echo "::warning::Sem o Secret SALVAJA_CHAVE: assinatura de teste (não atualiza por cima)."
           fi
 
       - name: Compilar
         env:
-          SALVAJA_KEYSTORE_SENHA: ${{ secrets.SALVAJA_KEYSTORE_SENHA }}
-          SALVAJA_KEY_ALIAS: ${{ secrets.SALVAJA_KEY_ALIAS }}
-          SALVAJA_KEY_SENHA: ${{ secrets.SALVAJA_KEY_SENHA }}
+          SALVAJA_SENHA: ${{ secrets.SALVAJA_SENHA }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
