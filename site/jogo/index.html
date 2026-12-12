@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="monetag" content="999933ddb0469b64f0d9b96aceb461eb">
+<script>(function(s){s.dataset.zone='12475463',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<title>Mialnilson Apaixonado 💘 — o jogo da Xaninha</title>
+<meta name="description" content="Ajude o Mialnilson a pegar os corações para a Xaninha! Jogo grátis, direto no navegador.">
+<meta name="theme-color" content="#2a0f3d">
+<meta property="og:title" content="Mialnilson Apaixonado 💘">
+<meta property="og:description" content="Ajude o Mialnilson a conquistar a Xaninha! Duvido você passar da fase 10 😼">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;overflow:hidden;background:#2a0f3d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(30,8,45,.78);backdrop-filter:blur(3px);z-index:5}
+  .tela.ativa{display:flex}
+  h1{font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.5px;text-shadow:0 3px 0 #b0156b}
+  h1 span{color:#ff7ac0}
+  h2{font-size:28px;font-weight:900;margin:6px 0 4px;text-shadow:0 3px 0 #b0156b}
+  p{font-size:16px;opacity:.92;line-height:1.4;max-width:340px}
+  .duo{display:flex;align-items:center;gap:6px;margin:18px 0 14px}
+  .duo img{width:118px;height:118px;border-radius:50%;filter:drop-shadow(0 8px 18px rgba(255,80,170,.45))}
+  .duo .co{font-size:34px;animation:pulsa 1s infinite}
+  @keyframes pulsa{50%{transform:scale(1.25)}}
+  .btn{margin-top:14px;min-width:230px;padding:16px 26px;border:0;border-radius:999px;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(90deg,#8b5cf6,#ec4899);box-shadow:0 6px 0 #9d174d,0 10px 24px rgba(236,72,153,.45);cursor:pointer}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9d174d}
+  .btn.sec{background:#fff;color:#a21caf;box-shadow:0 6px 0 #c4b5fd;font-size:17px;padding:13px 22px}
+  .btn.zap{background:#22c55e;box-shadow:0 6px 0 #15803d;font-size:17px;padding:13px 22px}
+  .pequeno{font-size:13px;opacity:.75;margin-top:14px}
+  .recorde{margin-top:10px;font-weight:800;color:#fde68a}
+  .estrelas{font-size:38px;letter-spacing:4px;margin:4px 0}
+  .patro{margin-top:18px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;max-width:320px;text-align:left;color:#fff;text-decoration:none}
+  .patro b{display:block;font-size:14px}
+  .patro small{opacity:.7;font-size:11px}
+  .patro .ad{flex:none;width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#6d28d9,#db2777);display:grid;place-items:center;font-weight:900;font-size:12px}
+  .app{margin-top:12px;color:#c4b5fd;font-size:14px;font-weight:700;text-decoration:none}
+  #som{position:fixed;left:10px;top:70px;z-index:6;width:36px;height:36px;font-size:17px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+  .anel{font-size:64px;animation:pulsa 1.2s infinite;margin:6px 0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="som" aria-label="Som">🔊</button>
+
+<div class="tela ativa" id="inicio">
+  <h1>Mialnilson<br><span>Apaixonado</span> 💘</h1>
+  <div class="duo"><img src="mialnilson.png" alt="Mialnilson"><span class="co">❤️</span><img src="xaninha.png" alt="Xaninha"></div>
+  <p>Arraste o dedo para o <b>Mialnilson</b> pegar os corações da <b>Xaninha</b>. Cuidado com as <b>cascas de banana</b>! 🍌</p>
+  <p class="pequeno">10 fases até o pedido de casamento 💍</p>
+  <button class="btn" id="bJogar">JOGAR</button>
+  <div class="recorde" id="recIni"></div>
+  <a class="app" href="/">📲 Conheça o app SalvaJá</a>
+</div>
+
+<div class="tela" id="entreFases">
+  <div class="estrelas">⭐⭐⭐</div>
+  <h2 id="tFase">Fase 1 concluída!</h2>
+  <p id="pFase">A Xaninha está adorando! 😻</p>
+  <button class="btn" id="bProx">PRÓXIMA FASE ▶</button>
+  <a class="patro" href="https://uplcm.com/4/12475126" target="_blank" rel="noopener"><span class="ad">AD</span><span><small>Patrocinado</small><b id="patroTxt">🎁 Oferta especial pra você</b></span></a>
+</div>
+
+<div class="tela" id="final">
+  <div class="duo"><img src="mialnilson.png" alt=""><span class="co">💍</span><img src="xaninha.png" alt=""></div>
+  <h2>A Xaninha disse SIM! 💖</h2>
+  <p>Você zerou as 10 fases! Agora vem o <b>modo infinito</b>: até onde você aguenta?</p>
+  <button class="btn" id="bInfinito">MODO INFINITO ♾️</button>
+  <button class="btn zap" id="bZap1">Desafiar amigo 😼</button>
+</div>
+
+<div class="tela" id="fim">
+  <div style="font-size:60px">😿</div>
+  <h2>Escorregou na banana!</h2>
+  <p id="pFim"></p>
+  <div class="recorde" id="recFim"></div>
+  <button class="btn" id="bDeNovo">TENTAR DE NOVO</button>
+  <button class="btn zap" id="bZap2">Desafiar amigo 😼</button>
+  <a class="patro" href="https://uplcm.com/4/12475126" target="_blank" rel="noopener"><span class="ad">AD</span><span><small>Patrocinado</small><b id="patroTxt2">⭐ Novidade para você</b></span></a>
+  <a class="app" href="/">📲 Baixe o SalvaJá: vídeos e músicas grátis</a>
+</div>
+
+<script>
+(() => {
+const URL_JOGO = location.origin + '/jogo/';
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function tamanho(){ DPR = Math.min(window.devicePixelRatio||1, 2); W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; cx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener('resize', tamanho); tamanho();
+
+const img = s => { const i = new Image(); i.src = s; return i; };
+const MIAL = img('mialnilson.png'), XAN = img('xaninha.png');
+
+// ---------- recorde (pode não existir storage) ----------
+const guarda = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+let recorde = +(guarda.get('mial_recorde')||0);
+
+// ---------- som ----------
+let ac = null, somLigado = guarda.get('mial_som') !== '0';
+const bSom = document.getElementById('som');
+function atualizaSom(){ bSom.textContent = somLigado ? '🔊' : '🔇'; }
+atualizaSom();
+bSom.onclick = e => { e.stopPropagation(); somLigado = !somLigado; guarda.set('mial_som', somLigado?'1':'0'); atualizaSom(); };
+function bip(f, d=0.09, tipo='sine', vol=0.12){
+  if(!somLigado) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo; o.frequency.value = f; g.gain.value = vol;
+    o.connect(g); g.connect(ac.destination);
+    const t = ac.currentTime; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+    o.start(t); o.stop(t+d);
+  }catch(e){}
+}
+const somCoracao = () => { bip(880,.08); setTimeout(()=>bip(1320,.08),60); };
+const somOuro = () => { [880,1175,1568].forEach((f,i)=>setTimeout(()=>bip(f,.1,'triangle'),i*60)); };
+const somBanana = () => { bip(180,.25,'sawtooth',.15); try{ navigator.vibrate && navigator.vibrate(120); }catch(e){} };
+const somFase = () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.14,'triangle'),i*110)); };
+
+// ---------- estado ----------
+const META = 20, ULTIMA = 10;
+let estado = 'menu', fase = 1, pontosFase = 0, pontos = 0, vidas = 3, infinito = false;
+let itens = [], particulas = [], textos = [];
+let jogX = 0, alvoX = 0, tremor = 0, tempo = 0, proxItem = 0, proxChuva = 0, invencivel = 0;
+let falaXan = '', falaT = 0;
+const fundo = Array.from({length:22}, () => ({x:Math.random(), y:Math.random(), r:6+Math.random()*14, v:0.01+Math.random()*0.03, a:0.05+Math.random()*0.1}));
+
+const FALAS_INI = ['Pega pra mim! 💕','Eu acredito em você!','Cuidado com a banana! 🍌','Que gatinho lindo 😻','Mais corações!'];
+const FALAS_OURO = ['Coração de ouro! ✨','Uau! 😍','Esse é especial!'];
+const FALAS_DOR = ['Ai, a banana! 😿','Cuidado, amor!','Levanta, Mialnilson!'];
+function fala(lista){ falaXan = lista[Math.floor(Math.random()*lista.length)]; falaT = 2.2; }
+
+function params(){
+  const p = fase;
+  return {
+    vel: H * (0.26 + 0.042*(p-1)),
+    intervalo: Math.max(0.3, 0.92 - 0.06*(p-1)),
+    banana: Math.min(0.4, 0.12 + 0.028*(p-1)),
+    ouro: p >= 4 ? 0.09 : 0,
+    zigue: p >= 5 ? 0.5 : 0,
+    chuva: p >= 8,
+  };
+}
+const R_JOG = () => Math.max(40, Math.min(W,H)*0.11);
+const R_ITEM = () => Math.max(20, Math.min(W,H)*0.058);
+
+function novoItem(tipoForcado, xForcado){
+  const pr = params(); let tipo = tipoForcado;
+  if(!tipo){ const r = Math.random(); tipo = r < pr.banana ? 'banana' : (r < pr.banana + pr.ouro ? 'ouro' : 'coracao'); }
+  const r = R_ITEM();
+  itens.push({ tipo, x: xForcado ?? (r + Math.random()*(W-2*r)), y: -r*2, r,
+    v: pr.vel * (0.85 + Math.random()*0.35) * (tipo==='ouro'?1.15:1),
+    zig: tipo==='banana' && Math.random() < pr.zigue ? (40+Math.random()*50) : 0, fase0: Math.random()*6.28, rot: Math.random()*6.28 });
+}
+
+function comecar(novoJogo=true){
+  if(novoJogo){ fase = 1; pontos = 0; vidas = 3; infinito = false; }
+  pontosFase = 0; itens = []; particulas = []; textos = []; proxItem = 0.4; proxChuva = 6; invencivel = 0;
+  jogX = alvoX = W/2; estado = 'jogando'; esconderTelas(); fala(FALAS_INI); bip(660,.1,'triangle');
+}
+function esconderTelas(){ document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa')); }
+function mostrar(id){ esconderTelas(); document.getElementById(id).classList.add('ativa'); }
+
+const CHAMADAS = ['🎁 Oferta especial pra você','🔥 Recomendado hoje','⭐ Novidade para você','💜 Veja o patrocinador do jogo'];
+let iCham = 0;
+function trocaPatro(){ document.getElementById('patroTxt').textContent = CHAMADAS[iCham++ % CHAMADAS.length]; document.getElementById('patroTxt2').textContent = CHAMADAS[iCham++ % CHAMADAS.length]; }
+
+const MSG_FASE = ['A Xaninha está adorando! 😻','Ela já tá sorrindo pra você 😊','Agora vem coração de OURO ✨','Cuidado: banana em zigue-zague! 🍌','Tá ficando rápido, hein! 😼','Ela mandou um beijinho 😘','Agora vem CHUVA DE CORAÇÕES! 💕','Falta pouco pro pedido! 💍','Última fase… prepara a aliança! 💍'];
+function fimDeFase(){
+  somFase(); explosao(W/2, H*0.45, 40, ['#ff5fa2','#ffd166','#ffffff','#c084fc']);
+  if(!infinito && fase >= ULTIMA){ estado = 'final'; salvaRecorde(); setTimeout(()=>mostrar('final'), 500); return; }
+  if(infinito){ fase++; pontosFase = 0; textos.push({t:'Nível '+fase+'!', x:W/2, y:H*0.42, v:-30, vida:1.6, tam:34, cor:'#ffd166'}); return; }
+  estado = 'pausa';
+  document.getElementById('tFase').textContent = 'Fase ' + fase + ' concluída!';
+  document.getElementById('pFase').textContent = MSG_FASE[Math.min(fase-1, MSG_FASE.length-1)];
+  document.querySelector('#entreFases .estrelas').textContent = vidas >= 3 ? '⭐⭐⭐' : vidas === 2 ? '⭐⭐' : '⭐';
+  trocaPatro(); setTimeout(()=>mostrar('entreFases'), 450);
+}
+function salvaRecorde(){ if(pontos > recorde){ recorde = pontos; guarda.set('mial_recorde', String(recorde)); return true; } return false; }
+function gameOver(){
+  estado = 'fim'; const novo = salvaRecorde();
+  document.getElementById('pFim').innerHTML = 'Você fez <b>' + pontos + ' pontos</b> e chegou ' + (infinito ? 'ao nível ' : 'na fase ') + '<b>' + fase + '</b>.';
+  document.getElementById('recFim').textContent = novo ? '🏆 NOVO RECORDE!' : '🏆 Recorde: ' + recorde;
+  trocaPatro(); setTimeout(()=>mostrar('fim'), 700);
+}
+function desafiar(){
+  const txt = 'Fiz ' + pontos + ' pontos no jogo do Mialnilson Apaixonado 💘 Duvido você me passar 😼 ' + URL_JOGO;
+  if(navigator.share){ navigator.share({title:'Mialnilson Apaixonado', text: txt}).catch(()=>{}); }
+  else { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
+}
+
+// ---------- controles ----------
+function moveDedo(x){ alvoX = Math.max(R_JOG(), Math.min(W - R_JOG(), x)); }
+cv.addEventListener('pointerdown', e => moveDedo(e.clientX));
+cv.addEventListener('pointermove', e => { if(e.pointerType !== 'mouse' || e.buttons || true) moveDedo(e.clientX); });
+const teclas = {};
+addEventListener('keydown', e => teclas[e.key] = true);
+addEventListener('keyup', e => teclas[e.key] = false);
+document.getElementById('bJogar').onclick = () => comecar(true);
+document.getElementById('bDeNovo').onclick = () => comecar(true);
+document.getElementById('bProx').onclick = () => { fase++; comecar(false); };
+document.getElementById('bInfinito').onclick = () => { infinito = true; fase = ULTIMA + 1; comecar(false); };
+document.getElementById('bZap1').onclick = desafiar;
+document.getElementById('bZap2').onclick = desafiar;
+document.addEventListener('visibilitychange', () => { ultimo = performance.now(); });
+if(recorde) document.getElementById('recIni').textContent = '🏆 Seu recorde: ' + recorde;
+
+// ---------- efeitos ----------
+function explosao(x, y, n, cores){
+  for(let i=0;i<n;i++){ const a = Math.random()*6.28, s = 80+Math.random()*260;
+    particulas.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 120, vida:0.8+Math.random()*0.6, cor:cores[i%cores.length], r:3+Math.random()*4}); }
+}
+
+// ---------- desenho ----------
+function coracao(x, y, s, cor, brilho){
+  cx.save(); cx.translate(x, y); cx.scale(s/16, s/16);
+  cx.beginPath(); cx.moveTo(0, 6);
+  cx.bezierCurveTo(-14, -4, -8, -16, 0, -8);
+  cx.bezierCurveTo(8, -16, 14, -4, 0, 6);
+  cx.closePath();
+  if(brilho){ cx.shadowColor = cor; cx.shadowBlur = 18; }
+  cx.fillStyle = cor; cx.fill(); cx.shadowBlur = 0;
+  cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.ellipse(-5, -7, 2.6, 1.8, -0.6, 0, 6.28); cx.fill();
+  cx.restore();
+}
+function retrato(im, x, y, r){
+  if(!im.complete || !im.naturalWidth) { cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x,y,r,0,6.28); cx.fill(); return; }
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 14; cx.shadowOffsetY = 6;
+  cx.drawImage(im, x-r, y-r, r*2, r*2); cx.restore();
+}
+function balao(txt, x, y){
+  cx.font = '700 15px system-ui,sans-serif'; const w = cx.measureText(txt).width + 22, h = 32;
+  let bx = Math.max(8, Math.min(W - w - 8, x)), by = y;
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect ? cx.roundRect(bx, by, w, h, 14) : cx.rect(bx, by, w, h); cx.fill();
+  cx.beginPath(); cx.moveTo(bx + 18, by); cx.lineTo(bx + 10, by - 10); cx.lineTo(bx + 30, by); cx.fill();
+  cx.fillStyle = '#9d174d'; cx.textBaseline = 'middle'; cx.fillText(txt, bx + 11, by + h/2 + 1);
+}
+
+function desenhar(){
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#3b0f5c'); g.addColorStop(0.6, '#6d1b6b'); g.addColorStop(1, '#a3256f');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  for(const f of fundo){ coracao(f.x*W, f.y*H, f.r, 'rgba(255,170,210,'+f.a+')'); }
+
+  cx.save();
+  if(tremor > 0){ cx.translate((Math.random()-.5)*14*tremor, (Math.random()-.5)*14*tremor); }
+
+  // chão
+  cx.fillStyle = 'rgba(255,255,255,.08)'; cx.fillRect(0, H - 28, W, 28);
+
+  // Xaninha no topo
+  const rx = Math.max(38, Math.min(W,H)*0.09), xy = 78 + Math.sin(tempo*2)*4;
+  retrato(XAN, W/2, xy, rx);
+  if(estado === 'jogando' && falaT > 0) balao(falaXan, W/2 + rx*0.6, xy + rx*0.55);
+
+  // itens
+  for(const it of itens){
+    if(it.tipo === 'coracao') coracao(it.x, it.y, it.r*1.15, '#ff3d8b');
+    else if(it.tipo === 'ouro') coracao(it.x, it.y, it.r*1.3, '#ffc93c', true);
+    else { cx.save(); cx.translate(it.x, it.y); cx.rotate(it.rot); cx.font = (it.r*2.1)+'px serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('🍌', 0, 0); cx.restore(); }
+  }
+
+  // Mialnilson
+  const rj = R_JOG(), jy = H - 28 - rj - 6;
+  if(!(invencivel > 0 && Math.floor(tempo*12)%2)) retrato(MIAL, jogX, jy, rj);
+
+  // partículas e textos
+  for(const p of particulas){ cx.globalAlpha = Math.max(0, Math.min(1, p.vida)); cx.fillStyle = p.cor; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.28); cx.fill(); }
+  cx.globalAlpha = 1;
+  for(const t of textos){ cx.globalAlpha = Math.max(0, Math.min(1, t.vida)); cx.font = '900 '+(t.tam||22)+'px system-ui,sans-serif'; cx.textAlign='center'; cx.lineWidth = 4; cx.strokeStyle='rgba(80,0,40,.8)'; cx.strokeText(t.t, t.x, t.y); cx.fillStyle = t.cor; cx.fillText(t.t, t.x, t.y); }
+  cx.globalAlpha = 1; cx.textAlign = 'left';
+  cx.restore();
+
+  // HUD
+  if(estado === 'jogando' || estado === 'pausa'){
+    cx.textBaseline = 'middle';
+    cx.font = '900 18px system-ui,sans-serif'; cx.fillStyle = '#fff';
+    cx.fillText((infinito ? 'Nível ' : 'Fase ') + fase, 14, 26);
+    cx.font = '800 16px system-ui,sans-serif'; cx.fillText('⭐ ' + pontos, 14, 52);
+    cx.textAlign = 'right'; cx.font = '20px serif';
+    cx.fillText('❤️'.repeat(Math.max(0,vidas)) + '🤍'.repeat(Math.max(0,3-vidas)), W - 12, 26);
+    // barra da fase
+    const bw = Math.min(150, W*0.36), bx = W - 12 - bw, by = 46;
+    cx.fillStyle = 'rgba(255,255,255,.2)'; cx.fillRect(bx, by, bw, 9);
+    cx.fillStyle = '#ff5fa2'; cx.fillRect(bx, by, bw * Math.min(1, pontosFase/META), 9);
+    cx.textAlign = 'left';
+  }
+}
+
+// ---------- lógica ----------
+function atualizar(dt){
+  tempo += dt;
+  for(const f of fundo){ f.y -= f.v*dt; if(f.y < -0.05){ f.y = 1.05; f.x = Math.random(); } }
+  if(tremor > 0) tremor = Math.max(0, tremor - dt*2.5);
+  for(const p of particulas){ p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 520*dt; p.vida -= dt; }
+  particulas = particulas.filter(p => p.vida > 0);
+  for(const t of textos){ t.y += (t.v||-60)*dt; t.vida -= dt; }
+  textos = textos.filter(t => t.vida > 0);
+  if(estado !== 'jogando') return;
+
+  if(teclas.ArrowLeft) moveDedo(alvoX - 520*dt);
+  if(teclas.ArrowRight) moveDedo(alvoX + 520*dt);
+  jogX += (alvoX - jogX) * Math.min(1, dt*16);
+  if(falaT > 0) falaT -= dt;
+  if(invencivel > 0) invencivel -= dt;
+
+  const pr = params();
+  proxItem -= dt;
+  if(proxItem <= 0){ novoItem(); proxItem = pr.intervalo * (0.75 + Math.random()*0.5); }
+  if(pr.chuva){ proxChuva -= dt; if(proxChuva <= 0){ const n = 6; for(let i=0;i<n;i++) setTimeout(()=>{ if(estado==='jogando') novoItem('coracao', R_ITEM() + (W-2*R_ITEM())*(i/(n-1))); }, i*90); proxChuva = 7 + Math.random()*4; textos.push({t:'Chuva de corações! 💕', x:W/2, y:H*0.35, v:-20, vida:1.4, tam:24, cor:'#ffb3d1'}); } }
+
+  const rj = R_JOG(), jy = H - 28 - rj - 6;
+  for(const it of itens){
+    it.y += it.v*dt;
+    if(it.zig){ it.x += Math.cos(tempo*3 + it.fase0) * it.zig * dt; it.x = Math.max(it.r, Math.min(W-it.r, it.x)); }
+    if(it.tipo === 'banana') it.rot += dt*3;
+    const dx = it.x - jogX, dy = it.y - jy, dist = rj*0.82 + it.r*0.8;
+    if(dx*dx + dy*dy < dist*dist){
+      it.morto = true;
+      if(it.tipo === 'banana'){
+        if(invencivel > 0) continue;
+        vidas--; tremor = 1; invencivel = 1.2; somBanana(); fala(FALAS_DOR);
+        textos.push({t:'-1 ❤️', x:jogX, y:jy - rj, vida:1, cor:'#ffffff'});
+        if(vidas <= 0){ explosao(jogX, jy, 30, ['#fde047','#facc15','#ffffff']); gameOver(); return; }
+      } else {
+        const v = it.tipo === 'ouro' ? 3 : 1; pontos += v; pontosFase += v;
+        if(v === 3){ somOuro(); fala(FALAS_OURO); } else somCoracao();
+        explosao(it.x, it.y, v === 3 ? 18 : 8, v === 3 ? ['#ffd166','#fff3b0','#ffffff'] : ['#ff5fa2','#ffc2dc','#ffffff']);
+        textos.push({t:'+' + v, x:it.x, y:it.y - 10, vida:0.8, cor: v===3 ? '#ffd166' : '#ffffff'});
+        if(Math.random() < 0.12 && falaT <= 0) fala(FALAS_INI);
+        if(pontosFase >= META){ itens = []; fimDeFase(); return; }
+      }
+    } else if(it.y > H + it.r*2) it.morto = true;
+  }
+  itens = itens.filter(i => !i.morto);
+}
+
+let ultimo = performance.now();
+function loop(agora){
+  const dt = Math.min(0.05, (agora - ultimo)/1000); ultimo = agora;
+  atualizar(dt); desenhar(); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+if(location.search.includes('teste')) window.__j = { fimDeFase, gameOver, set fase(v){ fase=v; }, set pontosFase(v){ pontosFase=v; } };
+})();
+</script>
+</body>
+</html>
