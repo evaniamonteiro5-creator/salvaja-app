@@ -182,6 +182,7 @@ private val SECOES_MUSICA = listOf(
 private fun AbaMusica(aoBaixar: (VideoCard) -> Unit) {
     val mixes = rememberLista("mix músicas brasileiras mais ouvidas", 15)
     LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+        item(key = "anuncio_topo") { EspacoAnuncio(Anuncios.MUSICA_LISTA, Modifier.padding(top = 8.dp)) }
         SECOES_MUSICA.forEach { (titulo, busca) ->
             item(key = titulo) { SecaoCarrossel(titulo, busca, aoBaixar) }
         }

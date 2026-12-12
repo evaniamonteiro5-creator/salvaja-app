@@ -38,8 +38,8 @@ import com.monteirosincera.salvaja.ui.Cores
  * apareça sozinho, nada no meio do download.
  *
  * Onde aparece:
- *  - LISTA_DOWNLOADS → um cartão a cada 8 vídeos (aba YouTube, pesquisa e Baixados)
- *  - MUSICA_LISTA    → um cartão no fim da aba Música
+ *  - LISTA_DOWNLOADS → um cartão a cada 5 vídeos (aba YouTube, pesquisa e Baixados)
+ *  - MUSICA_LISTA    → um cartão no topo e outro no fim da aba Música
  *  - QUALIDADE       → desligado de propósito (fica perto do botão Baixar e geraria toques sem querer)
  */
 object Anuncios {
@@ -51,7 +51,7 @@ object Anuncios {
     const val LISTA_DOWNLOADS = "lista_downloads"
     const val MUSICA_LISTA = "musica_lista"
 
-    const val A_CADA_ITENS = 8
+    const val A_CADA_ITENS = 5
 
     private val chamadas = listOf(
         "🎁 Oferta especial pra você" to "Toque para conferir",
