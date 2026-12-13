@@ -112,7 +112,7 @@ def head(titulo, desc, caminho, extra=""):
 <meta name="theme-color" content="#0b0b14">
 <link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icone-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IA Grátis">
 <link rel="stylesheet" href="/estilo.css">
-<!--ADSENSE-->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4284149598671594" crossorigin="anonymous"></script>
 {extra}
 </head><body>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
@@ -337,6 +337,8 @@ e.respondWith(fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.o
 urls = ["/", "/novidades/", "/sobre/", "/contato/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS]
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{DOM}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+with open(os.path.join(OUT, "ads.txt"), "w") as f:
+    f.write("google.com, pub-4284149598671594, DIRECT, f08c47fec0942fa0\n")
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\nSitemap: {DOM}/sitemap.xml\n")
 print(len(IAS), "IAs,", len(urls), "páginas")
