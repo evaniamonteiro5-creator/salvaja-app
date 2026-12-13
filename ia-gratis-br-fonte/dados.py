@@ -92,12 +92,6 @@ dict(slug="leonardo-ai", nome="Leonardo AI", url="https://leonardo.ai", cat="ima
  gratis="O plano gratuito dá créditos (tokens) que renovam todo dia. As imagens do plano grátis ficam públicas na galeria.",
  passos=["Acesse leonardo.ai e crie a conta.", "Abra “Image Generation”.", "Escreva o que quer ver (pode ser em português) e escolha um estilo.", "Gere, escolha a melhor e baixe."],
  dica="Descreva luz, estilo e ângulo: “retrato realista, luz do pôr do sol, fundo desfocado”."),
-dict(slug="ideogram", nome="Ideogram", url="https://ideogram.ai", cat="imagem", cor="#111827", selo=C,
- resumo="O melhor para imagens com texto escrito certinho.",
- sobre="O Ideogram é especialista em colocar textos legíveis dentro das imagens: pôsteres, capas, convites, camisetas e logos com nome.",
- gratis="O plano gratuito dá alguns créditos semanais para gerar imagens.",
- passos=["Acesse ideogram.ai e entre com Google.", "Escreva a descrição e coloque o texto entre aspas.", "Escolha o formato (quadrado, vertical…).", "Gere e baixe a que gostar."],
- dica="Ex.: um pôster de festa junina com o texto “Arraiá da Maria” em letras de madeira."),
 dict(slug="adobe-firefly", nome="Adobe Firefly", url="https://firefly.adobe.com", cat="imagem", cor="#eb1000", selo=C,
  resumo="IA da Adobe, segura para uso comercial.",
  sobre="O Firefly é a IA de imagens da Adobe (dona do Photoshop). Cria imagens, preenche partes de fotos e gera efeitos de texto, com foco em uso comercial seguro.",
@@ -178,18 +172,6 @@ dict(slug="pixverse", nome="PixVerse", url="https://pixverse.ai", cat="video", c
  gratis="Dá créditos gratuitos diários.",
  passos=["Acesse pixverse.ai ou baixe o app.", "Escolha um efeito pronto ou “criar”.", "Envie a foto ou escreva a ideia.", "Gere e compartilhe."],
  dica="Os efeitos prontos são ótimos para vídeos de tendência no TikTok."),
-dict(slug="hailuo", nome="Hailuo AI", url="https://hailuoai.video", cat="video", cor="#ef4444", selo=C,
- resumo="Vídeos com IA da MiniMax, com movimento natural.",
- sobre="O Hailuo, da MiniMax, gera vídeos a partir de texto e imagem com movimentos fluidos e boa qualidade.",
- gratis="Oferece créditos gratuitos para testar e créditos diários.",
- passos=["Acesse hailuoai.video e entre.", "Escolha texto ou imagem para vídeo.", "Descreva a cena.", "Gere e baixe."],
- dica="Cenas simples, com um personagem e uma ação, ficam melhores."),
-dict(slug="runway", nome="Runway", url="https://runwayml.com", cat="video", cor="#000000", selo=T,
- resumo="Ferramentas profissionais de vídeo com IA.",
- sobre="O Runway é usado por criadores e até por estúdios de cinema: gera vídeos, troca fundos, faz câmera lenta e muitas outras mágicas de edição.",
- gratis="A conta gratuita vem com créditos iniciais únicos — serve para testar, não para uso contínuo.",
- passos=["Acesse runwayml.com e crie a conta.", "Escolha uma ferramenta (ex.: gerar vídeo).", "Envie mídia ou escreva o pedido.", "Use os créditos de teste com calma."],
- dica="Teste antes de assinar: os créditos grátis não renovam."),
 dict(slug="heygen", nome="HeyGen", url="https://www.heygen.com", cat="video", cor="#5b4dff", selo=P,
  resumo="Vídeos com avatar falando e tradução com a sua voz.",
  sobre="O HeyGen cria vídeos com um apresentador virtual (avatar) que fala o texto que você escrever, em vários idiomas. Também traduz seus vídeos mantendo sua voz.",
@@ -382,15 +364,37 @@ dict(slug="brainly", nome="Brainly", url="https://brainly.com.br", cat="estudos"
  gratis="Dá para ver respostas e usar a IA com limites; o plano Plus libera mais.",
  passos=["Acesse brainly.com.br ou baixe o app.", "Digite ou fotografe a pergunta.", "Leia a explicação da IA e as respostas.", "Peça para explicar de outro jeito se não entender."],
  dica="Confira a resposta em mais de uma fonte antes de entregar o trabalho."),
-dict(slug="freepik-ai", nome="Freepik IA", url="https://www.freepik.com/pikaso", cat="imagem", cor="#1273eb", selo=C,
- resumo="Gerador de imagens e editor com IA do Freepik.",
- sobre="O Freepik tem um conjunto de ferramentas de IA para gerar imagens, desenhar e transformar em arte na hora, aumentar a qualidade e editar fotos.",
- gratis="A conta gratuita tem créditos diários limitados.",
- passos=["Acesse freepik.com e entre.", "Abra o gerador de imagens com IA.", "Descreva a imagem e escolha o estilo.", "Baixe o resultado."],
- dica="Use o modo de desenho para transformar rabiscos em imagens."),
 ]
 
 # remove itens com slug provisório estranho
 for ia in IAS:
     if ia["slug"] == "napkin-letras":
         ia["slug"] = "teal"
+
+# ---- quanto dá para usar no grátis (conferido em dezembro de 2026) ----
+USO = {
+ "chatgpt":"alto","gemini":"alto","claude":"medio","copilot":"alto","meta-ai":"alto","deepseek":"alto","perplexity":"alto","le-chat":"alto","qwen":"alto","google-ai-studio":"alto",
+ "leonardo-ai":"medio","adobe-firefly":"baixo","microsoft-designer":"alto","krea":"medio","recraft":"medio","seaart":"alto",
+ "remove-bg":"alto","photoroom":"medio","pixlr":"medio","google-lens":"alto",
+ "capcut":"alto","dreamina":"medio","kling":"medio","pixverse":"medio","heygen":"baixo","invideo":"medio","opusclip":"medio","clipchamp":"alto",
+ "elevenlabs":"medio","ttsmaker":"alto","turboscribe":"medio","adobe-podcast":"alto","vocalremover":"alto","speechify":"alto","descript":"medio",
+ "suno":"medio","elevenmusic":"alto","moises":"medio",
+ "canva":"alto","gamma":"baixo","napkin":"medio",
+ "notebooklm":"alto","photomath":"alto","deepl":"alto","languagetool":"alto","quillbot":"medio","consensus":"medio","google-tradutor":"alto","brainly":"medio",
+ "otter":"medio","fathom":"alto","teal":"medio",
+ "github-copilot":"medio","lovable":"medio","cursor":"medio",
+}
+_upd = {
+ "leonardo-ai": dict(gratis="O plano gratuito dá uma pequena quantidade de créditos (tokens) por dia — dá para algumas imagens e acaba rápido. As imagens do plano grátis ficam públicas."),
+ "kling": dict(gratis="O plano gratuito dá créditos que renovam todo dia — o suficiente para poucos vídeos curtos por dia, com marca d’água e fila mais lenta. Não serve para uso comercial."),
+ "suno": dict(destaque=0, gratis="No plano gratuito você cria e ouve músicas todos os dias com créditos, mas os downloads são muito limitados e não há direito de uso comercial."),
+ "elevenmusic": dict(destaque=1, gratis="O plano gratuito permite criar várias músicas por dia e baixar algumas por dia. Pode usar comercialmente, desde que coloque o crédito “Made with ElevenMusic”."),
+ "qwen": dict(pop=1, resumo="Conversa, cria imagens e até vídeos de graça, sem assinatura.", sobre="O Qwen (Qwen Studio, do grupo Alibaba) é um assistente completo e gratuito: conversa, pesquisa, lê arquivos, cria imagens, edita fotos e gera vídeos curtos — recursos que outros cobram.", gratis="É gratuito, sem plano pago para o público. Em horários de muito uso, a geração de vídeo pode demorar.", passos=["Acesse chat.qwen.ai ou baixe o app Qwen.", "Entre com e-mail ou Google.", "Para imagem ou vídeo, escolha a opção no menu da caixa de mensagem.", "Descreva o que quer (ou envie uma foto para animar) e aguarde."]),
+ "meta-ai": dict(gratis="É gratuita e já vem no WhatsApp, Instagram e Facebook no Brasil. As imagens criadas saem com marca d’água."),
+ "adobe-firefly": dict(gratis="A conta gratuita da Adobe vem com poucos créditos, que não acumulam — dá só para alguns testes."),
+ "gamma": dict(gratis="A conta gratuita vem com créditos iniciais para criar algumas apresentações; depois é preciso plano pago."),
+ "heygen": dict(gratis="O plano gratuito permite poucos vídeos por mês com avatar, com limite de duração."),
+}
+for _ia in IAS:
+    _ia["uso"] = USO.get(_ia["slug"], "medio")
+    _ia.update(_upd.get(_ia["slug"], {}))

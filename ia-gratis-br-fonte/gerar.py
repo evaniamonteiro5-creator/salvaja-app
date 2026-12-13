@@ -46,6 +46,8 @@ h1{font-size:clamp(30px,7vw,48px);line-height:1.08;font-weight:900;margin:14px 0
 .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:21px;flex:none;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .inf{flex:1;min-width:0}.inf b{font-size:16px}.inf p{font-size:13px;color:#9a9ab0;margin-top:2px;line-height:1.35}
 .tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.t{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px}
+.t.ualto{background:#052e1a;color:#4ade80}.t.umedio{background:#2e2405;color:#fbbf24}.t.ubaixo{background:#2e0a0a;color:#f87171}
+.legenda{font-size:12.5px;color:#9a9ab0;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}
 .t.g{background:#052e1a;color:#4ade80}.t.l{background:#2e1a05;color:#fbbf24}.t.c{background:#1e1b3a;color:#c4b5fd}.t.x{background:#2a0d1a;color:#f9a8d4}
 .go{flex:none;width:40px;height:40px;border-radius:12px;background:#1f1f33;display:grid;place-items:center;color:#a5f3fc;font-size:18px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:760px){.grade{grid-template-columns:repeat(5,1fr)}}
@@ -72,6 +74,11 @@ form .campo{display:block;margin:12px 0}form label{font-size:14px;color:var(--su
 
 ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="27" fill="#fff" text-anchor="middle">IA</text><circle cx="49" cy="15" r="5" fill="#fde68a"/></svg>"""
 
+
+USO_TXT = {"alto": ("🟢", "Dá pra usar bastante"), "medio": ("🟡", "Grátis, mas limitado"), "baixo": ("🔴", "Só dá pra testar")}
+def uso_tag(ia):
+    i, t = USO_TXT[ia["uso"]]
+    return f'<span class="t u{ia["uso"]}">{i} {t}</span>'
 
 def selo_cls(s):
     return {"Grátis": "g", "Plano grátis": "l", "Créditos grátis": "x", "Teste grátis": "x"}.get(s, "g")
@@ -109,7 +116,7 @@ def rodape():
 def card(ia):
     c = CAT[ia["cat"]]
     letra = ia["nome"][0].upper()
-    return f"""<a class="card" href="/ia/{ia['slug']}/" data-cat="{ia['cat']}" data-busca="{e((ia['nome']+' '+ia['resumo']+' '+c[1]+' '+ia['sobre']).lower())}"><div class="ic" style="background:{ia['cor']}">{letra}</div><div class="inf"><b>{e(ia['nome'])}</b><p>{e(ia['resumo'])}</p><div class="tags"><span class="t {selo_cls(ia['selo'])}">{ia['selo']}</span><span class="t c">{c[2]} {e(c[1])}</span></div></div><div class="go">›</div></a>"""
+    return f"""<a class="card" href="/ia/{ia['slug']}/" data-cat="{ia['cat']}" data-busca="{e((ia['nome']+' '+ia['resumo']+' '+c[1]+' '+ia['sobre']).lower())}"><div class="ic" style="background:{ia['cor']}">{letra}</div><div class="inf"><b>{e(ia['nome'])}</b><p>{e(ia['resumo'])}</p><div class="tags">{uso_tag(ia)}<span class="t c">{c[2]} {e(c[1])}</span></div></div><div class="go">›</div></a>"""
 
 
 def escreve(caminho, conteudo):
@@ -138,10 +145,11 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <h1>Encontre a <span class="grad">IA grátis</span> perfeita pra você</h1>
 <p class="sub">{len(IAS)} inteligências artificiais gratuitas, organizadas por categoria, com tutorial passo a passo em português.</p>
 <label class="busca">🔎<input id="q" type="search" placeholder="O que você quer fazer? Ex: tirar fundo da foto" autocomplete="off"></label>
+<div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span><span>🔴 Só dá pra testar</span></div>
 <div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div></div>
 </section>
 <div class="sec"><h2>⭐ IA da semana</h2></div>
-<a class="destaque" href="/ia/{destaque['slug']}/"><div class="tag">ESCOLHA DA SEMANA</div><h3>{e(destaque['nome'])}: {e(destaque['resumo'].rstrip('.'))}</h3><p>{e(destaque['sobre'][:150].rsplit(' ',1)[0])}…</p><span class="bt">Ver tutorial →</span><div class="big">🎵</div></a>
+<a class="destaque" href="/ia/{destaque['slug']}/"><div class="tag">ESCOLHA DA SEMANA</div><h3>{e(destaque['nome'])}: {e(destaque['resumo'].rstrip('.'))}</h3><p>{e(destaque['sobre'][:150].rsplit(' ',1)[0])}…</p><span class="bt">Ver tutorial →</span><div class="big">{CAT[destaque["cat"]][2]}</div></a>
 <div class="sec"><h2>🔥 Mais populares</h2></div>
 <div class="lista">{''.join(card(i) for i in pops[:10])}</div>
 {AD.format('home-1')}
@@ -149,7 +157,7 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <div class="grade">{grade}</div>
 <div class="sec" id="todas"><h2>Todas as IAs grátis</h2></div>
 <div class="cats" id="filtros">{chips}</div>
-<div class="lista" id="lista" style="margin-top:10px">{''.join(card(i) for i in IAS)}</div>
+<div class="lista" id="lista" style="margin-top:10px">{''.join(card(i) for i in sorted(IAS, key=lambda x: ['alto','medio','baixo'].index(x['uso'])))}</div>
 <p class="vazio" id="vazio">Nenhuma IA encontrada. Tente outra palavra 😉</p>
 {AD.format('home-2')}
 </main>
@@ -167,7 +175,7 @@ escreve("/", index)
 
 # ---------------- categorias ----------------
 for slug, nome, emo, intro in CATS:
-    itens = [i for i in IAS if i["cat"] == slug]
+    itens = sorted([i for i in IAS if i["cat"] == slug], key=lambda x: ['alto','medio','baixo'].index(x['uso']))
     pg = head(f"{nome}: {len(itens)} IAs grátis — IA Grátis BR", intro, f"/categoria/{slug}/") + f"""
 <main class="wrap">
 <div class="migalha"><a href="/">Início</a> › {e(nome)}</div>
@@ -195,11 +203,11 @@ for ia in IAS:
               f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>') + f"""
 <main class="wrap">
 <div class="migalha"><a href="/">Início</a> › <a href="/categoria/{c[0]}/">{e(c[1])}</a> › {e(ia['nome'])}</div>
-<div class="ficha"><div class="ic" style="background:{ia['cor']}">{ia['nome'][0].upper()}</div><div><h1>{e(ia['nome'])}</h1><div class="tags"><span class="t {selo_cls(ia['selo'])}">{ia['selo']}</span><span class="t c">{c[2]} {e(c[1])}</span></div></div></div>
+<div class="ficha"><div class="ic" style="background:{ia['cor']}">{ia['nome'][0].upper()}</div><div><h1>{e(ia['nome'])}</h1><div class="tags">{uso_tag(ia)}<span class="t c">{c[2]} {e(c[1])}</span></div></div></div>
 <p class="sub">{e(ia['resumo'])}</p>
 <div class="acao"><a class="btn" href="{ia['url']}" target="_blank" rel="noopener nofollow">Acessar {e(ia['nome'])} ↗</a><a class="btn sec2" href="/categoria/{c[0]}/">Ver parecidas</a></div>
 <div class="box"><h2>O que é o {e(ia['nome'])}?</h2><p>{e(ia['sobre'])}</p></div>
-<div class="box"><h2>💸 O que é grátis?</h2><p>{e(ia['gratis'])}</p></div>
+<div class="box"><h2>💸 O que é grátis?</h2><p style="margin-bottom:8px"><b>{USO_TXT[ia['uso']][0]} {USO_TXT[ia['uso']][1]}.</b></p><p>{e(ia['gratis'])}</p></div>
 {AD.format('ia-1')}
 <div class="box"><h2>📲 Como usar, passo a passo</h2><ol>{passos}</ol></div>
 <div class="box dica"><h2>💡 Dica</h2><p>{e(ia['dica'])}</p></div>

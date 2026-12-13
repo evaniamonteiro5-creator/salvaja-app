@@ -34,6 +34,8 @@ h1{font-size:clamp(30px,7vw,48px);line-height:1.08;font-weight:900;margin:14px 0
 .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:21px;flex:none;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .inf{flex:1;min-width:0}.inf b{font-size:16px}.inf p{font-size:13px;color:#9a9ab0;margin-top:2px;line-height:1.35}
 .tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.t{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px}
+.t.ualto{background:#052e1a;color:#4ade80}.t.umedio{background:#2e2405;color:#fbbf24}.t.ubaixo{background:#2e0a0a;color:#f87171}
+.legenda{font-size:12.5px;color:#9a9ab0;margin-top:10px;display:flex;gap:12px;flex-wrap:wrap}
 .t.g{background:#052e1a;color:#4ade80}.t.l{background:#2e1a05;color:#fbbf24}.t.c{background:#1e1b3a;color:#c4b5fd}.t.x{background:#2a0d1a;color:#f9a8d4}
 .go{flex:none;width:40px;height:40px;border-radius:12px;background:#1f1f33;display:grid;place-items:center;color:#a5f3fc;font-size:18px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:760px){.grade{grid-template-columns:repeat(5,1fr)}}
