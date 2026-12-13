@@ -104,6 +104,8 @@ def head(titulo, desc, caminho, extra=""):
     url = DOM + caminho
     return f"""<!DOCTYPE html>
 <html lang="pt-BR"><head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NLXZNG2K"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(titulo)}</title>
 <meta name="description" content="{e(desc)}">
@@ -306,6 +308,8 @@ pagina("/privacidade/", "Política de privacidade", "Política de privacidade do
 <h2>Cookies e anúncios</h2>
 <p>Usamos o Google AdSense para exibir anúncios. O Google e seus parceiros usam cookies para mostrar anúncios com base nas suas visitas a este e a outros sites. O uso do cookie de publicidade permite ao Google e aos parceiros veicular anúncios com base nas suas visitas a este site e/ou a outros sites na Internet.</p>
 <p>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener" style="color:#a78bfa">Configurações de anúncios do Google</a>. Saiba mais sobre como o Google usa dados em <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener" style="color:#a78bfa">policies.google.com/technologies/partner-sites</a>.</p>
+<h2>Estatísticas de visitas</h2>
+<p>Usamos o Google Analytics para entender, de forma agregada, quantas pessoas visitam o site e quais páginas são mais acessadas. Ele usa cookies e não recebe seu nome nem seu e-mail. Saiba mais em <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener" style="color:#a78bfa">policies.google.com</a>.</p>
 <h2>Links para outros sites</h2>
 <p>Indicamos sites de terceiros (as IAs). Ao acessá-los, valem as políticas de privacidade de cada um.</p>
 <h2>Seus direitos</h2>
