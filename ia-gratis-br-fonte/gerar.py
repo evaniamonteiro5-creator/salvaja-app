@@ -183,7 +183,7 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <h1>Encontre a <span class="grad">IA grátis</span> perfeita pra você</h1>
 <p class="sub">{len(IAS)} inteligências artificiais gratuitas, organizadas por categoria, com tutorial passo a passo em português.</p>
 <label class="busca">🔎<input id="q" type="search" placeholder="O que você quer fazer? Ex: tirar fundo da foto" autocomplete="off"></label>
-<div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span><span>🔴 Só dá pra testar</span></div>
+<div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span></div>
 <div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div></div>
 </section>
 <div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Instale o app grátis</b><p>Fica na sua tela inicial, abre rapidinho e toda semana tem IA grátis nova.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
