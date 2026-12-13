@@ -6,13 +6,13 @@
 <link rel="canonical" href="https://iagratisbr.com.br/categoria/estudos/">
 <meta property="og:type" content="website"><meta property="og:title" content="Estudos: 8 IAs grátis — IA Grátis BR"><meta property="og:description" content="Resumos, explicações passo a passo, pesquisa com fontes, tradução e correção de texto para estudar melhor."><meta property="og:url" content="https://iagratisbr.com.br/categoria/estudos/"><meta property="og:image" content="https://iagratisbr.com.br/og.png"><meta property="og:locale" content="pt_BR">
 <meta name="theme-color" content="#0b0b14">
-<link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icone-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IA Grátis">
 <link rel="stylesheet" href="/estilo.css">
 <!--ADSENSE-->
 
 </head><body>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
-<nav class="menu"><a href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/sobre/">Sobre</a></nav></div></header>
+<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a class="nv" id="nv" href="/novidades/">🆕 Novidades<i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
 
 <main class="wrap">
 <div class="migalha"><a href="/">Início</a> › Estudos</div>
@@ -25,6 +25,23 @@
 <div class="grade"><a class="mini" href="/categoria/chat/"><div class="e">💬</div><b>Assistentes de IA</b></a><a class="mini" href="/categoria/imagem/"><div class="e">🎨</div><b>Criar imagens</b></a><a class="mini" href="/categoria/foto/"><div class="e">🧽</div><b>Editar fotos</b></a><a class="mini" href="/categoria/video/"><div class="e">🎬</div><b>Vídeo</b></a><a class="mini" href="/categoria/voz/"><div class="e">🎙️</div><b>Voz e áudio</b></a><a class="mini" href="/categoria/musica/"><div class="e">🎵</div><b>Música</b></a><a class="mini" href="/categoria/design/"><div class="e">🖼️</div><b>Design e slides</b></a><a class="mini" href="/categoria/trabalho/"><div class="e">💼</div><b>Trabalho</b></a><a class="mini" href="/categoria/codigo/"><div class="e">💻</div><b>Programação</b></a></div>
 </main><footer><div class="wrap"><div class="logo">IA Grátis <span class="grad">BR</span></div>
 As melhores inteligências artificiais grátis, organizadas por categoria, com tutorial em português.<br><a href="/categoria/chat/">Assistentes de IA</a> · <a href="/categoria/imagem/">Criar imagens</a> · <a href="/categoria/foto/">Editar fotos</a> · <a href="/categoria/video/">Vídeo</a> · <a href="/categoria/voz/">Voz e áudio</a> · <a href="/categoria/musica/">Música</a> · <a href="/categoria/design/">Design e slides</a> · <a href="/categoria/estudos/">Estudos</a> · <a href="/categoria/trabalho/">Trabalho</a> · <a href="/categoria/codigo/">Programação</a><br>
-<a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
-<span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado em dezembro de 2026.</span>
-</div></footer></body></html>
+<a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
+<span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado toda semana — última atualização em 13/12/2026.</span>
+</div></footer>
+<div class="modal" id="mInst"><div class="mc"><h3>📲 Instalar o IA Grátis BR</h3><ol id="mPassos"></ol><button class="btn" type="button" id="mFecha">Entendi</button></div></div>
+<script>
+(function(){
+var ULT='2026-12-13',d=document,h=d.documentElement,ev=null;
+var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(app)h.classList.add('app');
+try{if(localStorage.getItem('iagb_nov')!==ULT){if(location.pathname.indexOf('/novidades/')===0)localStorage.setItem('iagb_nov',ULT);else d.getElementById('nv').classList.add('tem')}}catch(x){}
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
+addEventListener('appinstalled',function(){h.classList.add('app')});
+var m=d.getElementById('mInst');d.getElementById('mFecha').onclick=function(){m.classList.remove('on')};m.onclick=function(e){if(e.target===m)m.classList.remove('on')};
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+d.querySelectorAll('[data-inst]').forEach(function(b){b.onclick=function(){
+if(ev){ev.prompt();ev.userChoice.then(function(){ev=null});return}
+d.getElementById('mPassos').innerHTML=ios?'<li>Toque no botão <b>Compartilhar</b> (o quadrado com a setinha pra cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. Pronto!</li>':'<li>Toque nos <b>três pontinhos ⋮</b> do navegador.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme. O ícone aparece junto com seus aplicativos!</li>';
+m.classList.add('on')}});
+})();
+</script></body></html>

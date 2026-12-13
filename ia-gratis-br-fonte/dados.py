@@ -398,3 +398,17 @@ _upd = {
 for _ia in IAS:
     _ia["uso"] = USO.get(_ia["slug"], "medio")
     _ia.update(_upd.get(_ia["slug"], {}))
+
+# ---- novidades da semana (a mais nova primeiro) ----
+# tipo: "novo" (entrou no site), "melhorou", "mudou", "saiu" (saiu da lista), "site" (novidade do próprio site)
+NOVIDADES = [
+ dict(data="2026-12-13", titulo="O que mudou nas IAs grátis — 13 de dezembro", itens=[
+  ("melhorou", "Qwen agora cria imagens e vídeos de graça", "qwen", "O assistente do grupo Alibaba libera imagem, edição de foto e vídeo curto sem assinatura. Virou uma das opções grátis mais completas."),
+  ("melhorou", "ElevenMusic: músicas grátis que podem ser usadas comercialmente", "elevenmusic", "Dá para criar várias músicas por dia e baixar algumas, desde que você dê o crédito “Made with ElevenMusic”. É a nossa IA da semana."),
+  ("mudou", "Leonardo AI ficou bem mais limitado", "leonardo-ai", "Os créditos diários dão só para algumas imagens. Por isso ganhou a etiqueta 🟡 “Grátis, mas limitado”."),
+  ("saiu", "Grok deixou de ser grátis", None, "O assistente do X passou a cobrar pelos recursos principais, então saiu da lista."),
+  ("saiu", "Ideogram: contas novas começam sem créditos", None, "Desde 26 de novembro, quem cria uma conta nova não ganha créditos grátis. Saiu da lista."),
+  ("saiu", "Hailuo e Runway viraram só teste", None, "Os dois dão apenas créditos de teste que acabam em poucos dias. Para vídeo grátis, veja Kling, PixVerse e Qwen."),
+  ("site", "Novo medidor 🟢🟡🔴 de uso grátis", None, "Agora cada IA mostra se dá pra usar bastante, se é limitada ou se é só para testar."),
+ ]),
+]

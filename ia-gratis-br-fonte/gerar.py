@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 import json, os, shutil, html
-from dados import SITE, CATS, IAS
+from dados import SITE, CATS, IAS, NOVIDADES
 
 OUT = os.path.join(os.path.dirname(__file__), "public")
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+ASSETS = os.path.join(os.path.dirname(__file__), "assets")
+ULT = NOVIDADES[0]
+NOVOS = {it[2] for it in ULT["itens"] if it[2]}
+def data_br(d):
+    a, m, dd = d.split("-"); return f"{dd}/{m}/{a}"
 CAT = {c[0]: c for c in CATS}
 for ia in IAS:
     assert ia["cat"] in CAT, ia["slug"]
@@ -70,6 +75,17 @@ footer .logo{font-size:17px;margin-bottom:6px;color:#fff}footer a:hover{color:#f
 .texto{max-width:720px}.texto h1{font-size:32px}.texto h2{font-size:20px;margin:22px 0 8px}.texto p,.texto li{color:#cfcfe0;font-size:15.5px;margin:8px 0}.texto ul{padding-left:20px}
 form .campo{display:block;margin:12px 0}form label{font-size:14px;color:var(--sub)}form input,form textarea{width:100%;margin-top:6px;background:#161625;border:1px solid #2a2a40;border-radius:12px;padding:13px;color:#fff;font-size:16px;font-family:inherit}
 .aviso{font-size:12.5px;color:#8a8aa3;margin-top:14px}
+nav.menu{align-items:center}.nv{position:relative}.nv i{display:none;position:absolute;top:-3px;right:-9px;width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 0 2px #0b0b14}.nv.tem i{display:block}
+.inst{font-family:inherit;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(90deg,#0891b2,#7c3aed);border:0;border-radius:10px;padding:8px 11px;cursor:pointer}
+.app .inst,.app .instbox{display:none!important}
+.instbox{display:flex;gap:14px;align-items:center;margin-top:22px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#0c2a33,#1b1740);border:1px solid #1f4b58}
+.instbox .ico{width:54px;height:54px;flex:none;border-radius:14px}.instbox b{font-size:16px}.instbox p{font-size:13px;color:#b9b9cf;margin-top:2px}.instbox .inst{margin-top:9px;padding:10px 14px;font-size:14px}
+.t.n{background:#3a0d1d;color:#fda4af}
+.nov{display:grid;gap:10px}.ni{display:flex;gap:12px;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:14px}
+.ni .em{font-size:22px;flex:none;width:30px;text-align:center}.ni b{font-size:15.5px;display:block}.ni p{font-size:13.5px;color:#a9a9c0;margin-top:3px}.ni .lk{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--roxo)}
+.semana{margin:26px 0 10px;font-size:19px;font-weight:800}.semana small{display:block;font-size:12.5px;color:#8a8aa3;font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}.modal.on{display:flex}
+.modal .mc{background:#151524;border:1px solid #2a2a40;border-radius:22px;max-width:460px;width:100%;padding:22px}.modal h3{font-size:20px;margin-bottom:10px}.modal ol{padding-left:22px;color:#d4d4e6;font-size:15.5px}.modal li{margin:8px 0}.modal .btn{margin-top:14px;width:100%;justify-content:center;border:0;cursor:pointer;font-family:inherit}
 """
 
 ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="27" fill="#fff" text-anchor="middle">IA</text><circle cx="49" cy="15" r="5" fill="#fde68a"/></svg>"""
@@ -94,13 +110,13 @@ def head(titulo, desc, caminho, extra=""):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:title" content="{e(titulo)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{DOM}/og.png"><meta property="og:locale" content="pt_BR">
 <meta name="theme-color" content="#0b0b14">
-<link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="icon" href="/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icone-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="IA Grátis">
 <link rel="stylesheet" href="/estilo.css">
 <!--ADSENSE-->
 {extra}
 </head><body>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
-<nav class="menu"><a href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/sobre/">Sobre</a></nav></div></header>
+<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a class="nv" id="nv" href="/novidades/">🆕 Novidades<i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
 """
 
 
@@ -108,15 +124,32 @@ def rodape():
     cats = " · ".join(f'<a href="/categoria/{c[0]}/">{e(c[1])}</a>' for c in CATS)
     return f"""<footer><div class="wrap"><div class="logo">IA Grátis <span class="grad">BR</span></div>
 {SITE['descricao']}<br>{cats}<br>
-<a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
-<span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado em {SITE['atualizado']}.</span>
-</div></footer></body></html>"""
+<a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
+<span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado toda semana — última atualização em {data_br(ULT['data'])}.</span>
+</div></footer>
+<div class="modal" id="mInst"><div class="mc"><h3>📲 Instalar o IA Grátis BR</h3><ol id="mPassos"></ol><button class="btn" type="button" id="mFecha">Entendi</button></div></div>
+<script>
+(function(){{
+var ULT='{ULT['data']}',d=document,h=d.documentElement,ev=null;
+var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(app)h.classList.add('app');
+try{{if(localStorage.getItem('iagb_nov')!==ULT){{if(location.pathname.indexOf('/novidades/')===0)localStorage.setItem('iagb_nov',ULT);else d.getElementById('nv').classList.add('tem')}}}}catch(x){{}}
+if('serviceWorker' in navigator)addEventListener('load',function(){{navigator.serviceWorker.register('/sw.js').catch(function(){{}})}});
+addEventListener('beforeinstallprompt',function(e){{e.preventDefault();ev=e}});
+addEventListener('appinstalled',function(){{h.classList.add('app')}});
+var m=d.getElementById('mInst');d.getElementById('mFecha').onclick=function(){{m.classList.remove('on')}};m.onclick=function(e){{if(e.target===m)m.classList.remove('on')}};
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+d.querySelectorAll('[data-inst]').forEach(function(b){{b.onclick=function(){{
+if(ev){{ev.prompt();ev.userChoice.then(function(){{ev=null}});return}}
+d.getElementById('mPassos').innerHTML=ios?'<li>Toque no botão <b>Compartilhar</b> (o quadrado com a setinha pra cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. Pronto!</li>':'<li>Toque nos <b>três pontinhos ⋮</b> do navegador.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme. O ícone aparece junto com seus aplicativos!</li>';
+m.classList.add('on')}}}});
+}})();
+</script></body></html>"""
 
 
 def card(ia):
     c = CAT[ia["cat"]]
     letra = ia["nome"][0].upper()
-    return f"""<a class="card" href="/ia/{ia['slug']}/" data-cat="{ia['cat']}" data-busca="{e((ia['nome']+' '+ia['resumo']+' '+c[1]+' '+ia['sobre']).lower())}"><div class="ic" style="background:{ia['cor']}">{letra}</div><div class="inf"><b>{e(ia['nome'])}</b><p>{e(ia['resumo'])}</p><div class="tags">{uso_tag(ia)}<span class="t c">{c[2]} {e(c[1])}</span></div></div><div class="go">›</div></a>"""
+    return f"""<a class="card" href="/ia/{ia['slug']}/" data-cat="{ia['cat']}" data-busca="{e((ia['nome']+' '+ia['resumo']+' '+c[1]+' '+ia['sobre']).lower())}"><div class="ic" style="background:{ia['cor']}">{letra}</div><div class="inf"><b>{e(ia['nome'])}</b><p>{e(ia['resumo'])}</p><div class="tags">{'<span class="t n">🆕 Novidade</span>' if ia['slug'] in NOVOS else ''}{uso_tag(ia)}<span class="t c">{c[2]} {e(c[1])}</span></div></div><div class="go">›</div></a>"""
 
 
 def escreve(caminho, conteudo):
@@ -130,6 +163,11 @@ def escreve(caminho, conteudo):
 
 
 AD = '<div class="ad" data-ad="{}"></div>'
+EMO = {"novo":"🆕","melhorou":"⬆️","mudou":"⚠️","saiu":"❌","site":"✨"}
+def novidade(it):
+    tipo, tit, slug, txt = it
+    lk = f'<a class="lk" href="/ia/{slug}/">Ver tutorial →</a>' if slug else ""
+    return f'<div class="ni"><div class="em">{EMO[tipo]}</div><div><b>{e(tit)}</b><p>{e(txt)}</p>{lk}</div></div>'
 
 # ---------------- início ----------------
 destaque = next(i for i in IAS if i.get("destaque"))
@@ -141,13 +179,16 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>') + f"""
 <main class="wrap">
 <section class="hero">
-<span class="pill">✨ Atualizado em {SITE['atualizado']}</span>
+<span class="pill">✨ Atualizado toda semana · {data_br(ULT['data'])}</span>
 <h1>Encontre a <span class="grad">IA grátis</span> perfeita pra você</h1>
 <p class="sub">{len(IAS)} inteligências artificiais gratuitas, organizadas por categoria, com tutorial passo a passo em português.</p>
 <label class="busca">🔎<input id="q" type="search" placeholder="O que você quer fazer? Ex: tirar fundo da foto" autocomplete="off"></label>
 <div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span><span>🔴 Só dá pra testar</span></div>
 <div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div></div>
 </section>
+<div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Instale o app grátis</b><p>Fica na sua tela inicial, abre rapidinho e toda semana tem IA grátis nova.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
+<div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
+<div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div>
 <div class="sec"><h2>⭐ IA da semana</h2></div>
 <a class="destaque" href="/ia/{destaque['slug']}/"><div class="tag">ESCOLHA DA SEMANA</div><h3>{e(destaque['nome'])}: {e(destaque['resumo'].rstrip('.'))}</h3><p>{e(destaque['sobre'][:150].rsplit(' ',1)[0])}…</p><span class="bt">Ver tutorial →</span><div class="big">{CAT[destaque["cat"]][2]}</div></a>
 <div class="sec"><h2>🔥 Mais populares</h2></div>
@@ -222,6 +263,17 @@ for ia in IAS:
 def pagina(caminho, titulo, desc, corpo):
     escreve(caminho, head(f"{titulo} — IA Grátis BR", desc, caminho) + f'<main class="wrap texto"><div class="migalha"><a href="/">Início</a> › {e(titulo)}</div>{corpo}</main>' + rodape())
 
+semanas = "".join(f'<div class="semana">{e(n["titulo"])}<small>Publicado em {data_br(n["data"])}</small></div><div class="nov">' + "".join(novidade(it) for it in n["itens"]) + "</div>" for n in NOVIDADES)
+escreve("/novidades/", head("Novidades das IAs grátis — IA Grátis BR", "Toda semana: IAs grátis novas, o que mudou nos planos gratuitos e o que deixou de ser grátis.", "/novidades/") + f"""<main class="wrap">
+<div class="migalha"><a href="/">Início</a> › Novidades</div>
+<h1>🆕 Novidades da semana</h1>
+<p class="sub">Toda semana conferimos as IAs grátis: o que chegou, o que melhorou e o que deixou de ser grátis.</p>
+<div class="legenda"><span>🆕 Nova no site</span><span>⬆️ Melhorou</span><span>⚠️ Mudou</span><span>❌ Saiu da lista</span></div>
+<div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Não perca a próxima</b><p>Instale o app e volte toda semana pra ver as novidades.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
+{semanas}
+{AD.format('nov')}
+</main>""" + rodape())
+
 pagina("/sobre/", "Sobre", "Conheça o IA Grátis BR, o guia brasileiro de inteligências artificiais gratuitas.", f"""
 <h1>Sobre o IA Grátis BR</h1>
 <p>O <b>IA Grátis BR</b> nasceu para responder uma pergunta simples: <b>qual IA eu posso usar de graça para fazer isso?</b></p>
@@ -270,7 +322,19 @@ escreve("/404.html", head("Página não encontrada — IA Grátis BR", "Página 
 # ---------------- arquivos extras ----------------
 with open(os.path.join(OUT, "estilo.css"), "w") as f: f.write(CSS)
 with open(os.path.join(OUT, "icone.svg"), "w") as f: f.write(ICONE_SVG)
-urls = ["/", "/sobre/", "/contato/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS]
+for a in os.listdir(ASSETS): shutil.copy(os.path.join(ASSETS, a), OUT)
+man = {"name": "IA Grátis BR", "short_name": "IA Grátis", "description": SITE["descricao"], "lang": "pt-BR", "start_url": "/?app=1", "scope": "/", "display": "standalone",
+       "background_color": "#0b0b14", "theme_color": "#0b0b14", "icons": [{"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "/icone-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+       "shortcuts": [{"name": "Novidades da semana", "url": "/novidades/"}]}
+with open(os.path.join(OUT, "manifest.webmanifest"), "w") as f: json.dump(man, f, ensure_ascii=False)
+with open(os.path.join(OUT, "sw.js"), "w") as f: f.write("""// IA Grátis BR: abre rápido e funciona sem internet nas páginas já visitadas
+var C='iagb-""" + ULT["data"] + """';
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['/','/novidades/','/estilo.css','/icone-192.png'])}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+e.respondWith(fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r).then(function(m){return m||caches.match('/')})}))});
+""")
+urls = ["/", "/novidades/", "/sobre/", "/contato/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS]
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{DOM}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
