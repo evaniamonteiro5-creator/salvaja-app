@@ -3,7 +3,7 @@ name: Gerar APK
 on:
   push:
     branches: [main]
-    paths-ignore: ["site/**", ".github/workflows/site.yml"]
+    paths-ignore: ["site/**", ".github/workflows/site.yml", "ia-gratis-br/**", "ia-gratis-br-fonte/**"]
   workflow_dispatch:
 
 permissions:
