@@ -7,6 +7,7 @@ shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 ASSETS = os.path.join(os.path.dirname(__file__), "assets")
 ULT = NOVIDADES[0]
 NOVOS = {it[2] for it in ULT["itens"] if it[2]}
+PARCEIROS = {"elevenlabs": "https://try.elevenlabs.io/0daelw11vc62"}
 def data_br(d):
     a, m, dd = d.split("-"); return f"{dd}/{m}/{a}"
 CAT = {c[0]: c for c in CATS}
@@ -250,12 +251,13 @@ for ia in IAS:
 <div class="migalha"><a href="/">Início</a> › <a href="/categoria/{c[0]}/">{e(c[1])}</a> › {e(ia['nome'])}</div>
 <div class="ficha"><div class="ic" style="background:{ia['cor']}">{ia['nome'][0].upper()}</div><div><h1>{e(ia['nome'])}</h1><div class="tags">{uso_tag(ia)}<span class="t c">{c[2]} {e(c[1])}</span></div></div></div>
 <p class="sub">{e(ia['resumo'])}</p>
-<div class="acao"><a class="btn" href="{ia['url']}" target="_blank" rel="noopener nofollow">Acessar {e(ia['nome'])} ↗</a><a class="btn sec2" href="/categoria/{c[0]}/">Ver parecidas</a></div>
+<div class="acao"><a class="btn" href="{PARCEIROS.get(ia['slug'], ia['url'])}" target="_blank" rel="{'sponsored noopener' if ia['slug'] in PARCEIROS else 'noopener nofollow'}">Acessar {e(ia['nome'])} ↗</a><a class="btn sec2" href="/categoria/{c[0]}/">Ver parecidas</a></div>
 <div class="box"><h2>O que é o {e(ia['nome'])}?</h2><p>{e(ia['sobre'])}</p></div>
 <div class="box"><h2>💸 O que é grátis?</h2><p style="margin-bottom:8px"><b>{USO_TXT[ia['uso']][0]} {USO_TXT[ia['uso']][1]}.</b></p><p>{e(ia['gratis'])}</p></div>
 {AD.format('ia-1')}
 <div class="box"><h2>📲 Como usar, passo a passo</h2><ol>{passos}</ol></div>
 <div class="box dica"><h2>💡 Dica</h2><p>{e(ia['dica'])}</p></div>
+{'<p class="aviso">🤝 <b>Link de parceiro:</b> se você assinar um plano pago pelo botão acima, o IA Grátis BR recebe uma pequena comissão, sem nenhum custo extra pra você. O plano grátis continua grátis.</p>' if ia['slug'] in PARCEIROS else ''}
 <p class="aviso">As condições do plano grátis podem mudar a qualquer momento. Confira sempre no site oficial: <a href="{ia['url']}" target="_blank" rel="noopener nofollow" style="color:#a78bfa">{e(ia['url'].replace('https://',''))}</a></p>
 {AD.format('ia-2')}
 <div class="sec"><h2>Você também pode gostar</h2></div>
