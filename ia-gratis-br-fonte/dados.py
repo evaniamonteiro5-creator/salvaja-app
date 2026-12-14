@@ -178,12 +178,6 @@ dict(slug="opusclip", nome="OpusClip", url="https://www.opus.pro", cat="video", 
  gratis="O plano gratuito dá créditos mensais (em minutos de vídeo) com marca d’água.",
  passos=["Acesse opus.pro e entre.", "Cole o link do vídeo ou envie o arquivo.", "Aguarde a IA escolher os melhores trechos.", "Baixe os cortes."],
  dica="Ideal para transformar uma live em vários Shorts e Reels."),
-dict(slug="google-flow", nome="Google Flow", url="https://labs.google/flow", cat="video", cor="#1a73e8", selo=C,
- resumo="Vídeos curtos com a IA Veo, do Google, com créditos grátis todo dia.",
- sobre="O Google Flow é o estúdio de vídeo com IA do Google. Você descreve a cena (ou envia uma imagem) e ele cria clipes curtos com o modelo Veo, que depois podem ser juntados como num pequeno filme.",
- gratis="Quem não assina nada ganha 50 créditos por dia, que renovam quando você faz a primeira criação do dia e não acumulam. Sem assinatura, não dá para gerar vídeo nos horários de pico (mais ou menos das 11h às 14h, horário de Brasília). Precisa ter 18 anos ou mais.",
- passos=["Acesse labs.google/flow no navegador.", "Entre com sua conta Google.", "Crie um projeto novo e descreva a cena que quer.", "Aguarde o clipe ficar pronto e baixe."],
- dica="Use os créditos fora do horário de almoço: é quando o plano grátis libera os vídeos."),
 dict(slug="clipchamp", nome="Clipchamp", url="https://clipchamp.com", cat="video", cor="#7b2ff7", selo=G,
  resumo="Editor de vídeo da Microsoft, grátis no navegador.",
  sobre="O Clipchamp é o editor de vídeo da Microsoft. Tem legendas automáticas, narração por IA, modelos e exporta em 1080p sem marca d’água.",
@@ -364,7 +358,7 @@ USO = {
  "chatgpt":"alto","gemini":"alto","claude":"medio","copilot":"alto","meta-ai":"alto","deepseek":"alto","perplexity":"alto","le-chat":"alto","qwen":"alto","google-ai-studio":"alto",
  "leonardo-ai":"medio","microsoft-designer":"alto","krea":"medio","recraft":"medio","seaart":"alto",
  "remove-bg":"alto","photoroom":"medio","pixlr":"medio","google-lens":"alto",
- "capcut":"alto","dreamina":"medio","kling":"medio","pixverse":"medio","invideo":"medio","opusclip":"medio","clipchamp":"alto","google-flow":"medio",
+ "capcut":"alto","dreamina":"medio","kling":"medio","pixverse":"medio","invideo":"medio","opusclip":"medio","clipchamp":"alto",
  "elevenlabs":"medio","ttsmaker":"alto","turboscribe":"medio","adobe-podcast":"alto","vocalremover":"alto","speechify":"alto","descript":"medio",
  "suno":"medio","elevenmusic":"alto","moises":"medio",
  "canva":"alto","napkin":"medio",
@@ -373,8 +367,6 @@ USO = {
  "github-copilot":"medio","lovable":"medio","cursor":"medio",
 }
 _upd = {
- "gemini": dict(gratis="O uso básico é gratuito com a conta Google. Desde dezembro de 2026, todos os usuários com 18 anos ou mais podem criar e editar imagens com o Nano Banana 3 (até 4 por vez, com limite de uso). Alguns recursos, como a geração de vídeo, pedem um plano pago do Google."),
- "canva": dict(gratis="O plano gratuito é bem completo e já inclui a Cora, a nova assistente de IA do Canva (chegando aos poucos para todos). Alguns elementos e recursos de IA são do Canva Pro."),
  "leonardo-ai": dict(gratis="O plano gratuito dá uma pequena quantidade de créditos (tokens) por dia — dá para algumas imagens e acaba rápido. As imagens do plano grátis ficam públicas."),
  "kling": dict(gratis="O plano gratuito dá créditos que renovam todo dia — o suficiente para poucos vídeos curtos por dia, com marca d’água e fila mais lenta. Não serve para uso comercial."),
  "suno": dict(destaque=0, gratis="No plano gratuito você cria e ouve músicas todos os dias com créditos, mas os downloads são muito limitados e não há direito de uso comercial."),
@@ -389,11 +381,6 @@ for _ia in IAS:
 # ---- novidades da semana (a mais nova primeiro) ----
 # tipo: "novo" (entrou no site), "melhorou", "mudou", "saiu" (saiu da lista), "site" (novidade do próprio site)
 NOVIDADES = [
- dict(data="2026-12-14", titulo="O que mudou nas IAs grátis — 14 de dezembro", itens=[
-  ("novo", "Google Flow entrou na lista", "google-flow", "O estúdio de vídeo do Google dá 50 créditos grátis por dia para criar clipes com a IA Veo, sem assinatura. Funciona no Brasil, para maiores de 18 anos."),
-  ("melhorou", "Gemini ganhou o Nano Banana 3, grátis", "gemini", "O novo modelo de imagem do Google faz edições mais precisas, fundo transparente e estilos prontos. Liberado para todos os usuários do Gemini com 18 anos ou mais, com limite de uso."),
-  ("melhorou", "Canva trocou a IA pela Cora, também no grátis", "canva", "A nova assistente monta e edita projetos inteiros conversando com você. Está chegando aos poucos para todo mundo, inclusive no plano gratuito."),
- ]),
  dict(data="2026-12-13", titulo="O que mudou nas IAs grátis — 13 de dezembro", itens=[
   ("melhorou", "Qwen agora cria imagens e vídeos de graça", "qwen", "O assistente do grupo Alibaba libera imagem, edição de foto e vídeo curto sem assinatura. Virou uma das opções grátis mais completas."),
   ("melhorou", "ElevenMusic: músicas grátis que podem ser usadas comercialmente", "elevenmusic", "Dá para criar várias músicas por dia e baixar algumas, desde que você dê o crédito “Made with ElevenMusic”. É a nossa IA da semana."),

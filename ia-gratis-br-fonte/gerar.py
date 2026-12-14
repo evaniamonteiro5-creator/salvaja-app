@@ -86,29 +86,9 @@ nav.menu{align-items:center}.nv{position:relative}.nv i{display:none;position:ab
 .semana{margin:26px 0 10px;font-size:19px;font-weight:800}.semana small{display:block;font-size:12.5px;color:#8a8aa3;font-weight:600}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}.modal.on{display:flex}
 .modal .mc{background:#151524;border:1px solid #2a2a40;border-radius:22px;max-width:460px;width:100%;padding:22px}.modal h3{font-size:20px;margin-bottom:10px}.modal ol{padding-left:22px;color:#d4d4e6;font-size:15.5px}.modal li{margin:8px 0}.modal .btn{margin-top:14px;width:100%;justify-content:center;border:0;cursor:pointer;font-family:inherit}
-.escolha{margin-top:22px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#14122b,#1b1740);border:1px solid #2e2a5a}
-.escolha h2{font-size:21px;font-weight:900}.escolha .sub2{font-size:13.5px;color:#b9b9cf;margin:2px 0 12px}
-.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(min-width:760px){.opcoes{grid-template-columns:repeat(5,1fr)}}
-.op{font-family:inherit;color:#fff;background:#1d1b36;border:1px solid #34306a;border-radius:14px;padding:12px 10px;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}
-.op span{font-size:22px}.op.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:transparent}
-.res{display:none;margin-top:14px}.res.on{display:block}.res h3{font-size:16px;margin-bottom:8px}
-.ri{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:12px;margin-bottom:8px}
-.ri .ic{width:44px;height:44px;font-size:19px;border-radius:12px}.ri .tut{font-size:12.5px;font-weight:700;color:var(--roxo);display:inline-block;margin-top:4px}
-.abrir{flex:none;background:linear-gradient(90deg,#0891b2,#7c3aed);color:#fff;font-weight:800;font-size:14px;padding:10px 13px;border-radius:12px}
-.vertodas{display:block;text-align:center;font-size:14px;font-weight:700;color:var(--roxo);padding:8px}
 """
 
-ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e4f7"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g transform="translate(256 262) scale(.96) translate(-256 -262)"><line x1="256" y1="148" x2="256" y2="104" stroke="#f8fafc" stroke-width="14" stroke-linecap="round"/>
-<circle cx="256" cy="92" r="24" fill="#fde68a"/><circle cx="249" cy="85" r="7" fill="#fff" opacity=".8"/>
-<rect x="98" y="222" width="40" height="84" rx="18" fill="#c7c3f2"/><rect x="374" y="222" width="40" height="84" rx="18" fill="#c7c3f2"/>
-<rect x="120" y="146" width="272" height="228" rx="78" fill="url(#h)"/>
-<rect x="154" y="186" width="204" height="150" rx="56" fill="#1e1b4b"/>
-<ellipse cx="212" cy="250" rx="25" ry="29" fill="#22d3ee"/><ellipse cx="300" cy="250" rx="25" ry="29" fill="#22d3ee"/>
-<circle cx="220" cy="240" r="8" fill="#fff"/><circle cx="308" cy="240" r="8" fill="#fff"/>
-<path d="M222 294 Q256 320 290 294" fill="none" stroke="#22d3ee" stroke-width="11" stroke-linecap="round"/>
-<circle cx="180" cy="300" r="11" fill="#f472b6" opacity=".55"/><circle cx="332" cy="300" r="11" fill="#f472b6" opacity=".55"/>
-<rect x="190" y="388" width="132" height="58" rx="22" fill="url(#h)"/>
-<text x="256" y="430" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="38" fill="#7c3aed">IA</text></g></svg>"""
+ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="27" fill="#fff" text-anchor="middle">IA</text><circle cx="49" cy="15" r="5" fill="#fde68a"/></svg>"""
 
 
 USO_TXT = {"alto": ("🟢", "Dá pra usar bastante"), "medio": ("🟡", "Grátis, mas limitado"), "baixo": ("🔴", "Só dá pra testar")}
@@ -138,7 +118,7 @@ def head(titulo, desc, caminho, extra=""):
 {extra}
 </head><body>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
-<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a class="nv" id="nv" href="/novidades/">🆕 Novidades<i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
+<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/prompts/">✨ Prompts</a><a class="esc" href="/guias/">Guias</a><a class="nv" id="nv" href="/novidades/" aria-label="Novidades">🆕<span class="tx"> Novidades</span><i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
 """
 
 
@@ -191,27 +171,6 @@ def novidade(it):
     lk = f'<a class="lk" href="/ia/{slug}/">Ver tutorial →</a>' if slug else ""
     return f'<div class="ni"><div class="em">{EMO[tipo]}</div><div><b>{e(tit)}</b><p>{e(txt)}</p>{lk}</div></div>'
 
-# ---------------- "O que você quer fazer?" ----------------
-ACOES = [("imagem","🎨","Criar imagem"),("video","🎬","Fazer vídeo"),("musica","🎵","Fazer música"),("foto","🧽","Editar foto"),
-         ("voz","🎙️","Voz e narração"),("chat","💬","Tirar dúvidas"),("codigo","🌐","Criar site ou app"),("design","🖼️","Posts e slides"),
-         ("estudos","📚","Estudar"),("trabalho","💼","Trabalho")]
-# as 3 primeiras de cada opção (se a IA sair do site, entra a próxima da categoria automaticamente)
-ESCOLHA_TOP = {"imagem": ["gemini", "microsoft-designer", "seaart"], "video": ["kling", "google-flow", "pixverse"], "codigo": ["lovable", "cursor", "github-copilot"]}
-def item_escolha(ia):
-    return f'<div class="ri"><div class="ic" style="background:{ia["cor"]}">{ia["nome"][0].upper()}</div><div class="inf"><b>{e(ia["nome"])}</b><p>{e(ia["resumo"])}</p><div class="tags">{uso_tag(ia)}</div><a class="tut" href="/ia/{ia["slug"]}/">Como usar (passo a passo) →</a></div><a class="abrir" href="{ia["url"]}" target="_blank" rel="noopener nofollow" data-abrir="{ia["slug"]}">Abrir ↗</a></div>'
-INSTBOX = '<div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>📲 Instale o app e não perca as atualizações</b><p>Toda semana tem novidade: IAs novas e grátis pra você. O app fica na tela inicial do celular e abre rapidinho.</p><button class="inst" type="button" data-inst>Instalar o app grátis</button></div></div>'
-def bloco_escolha():
-    bts, res = "", ""
-    for cat, emo, txt in ACOES:
-        itens = sorted([i for i in IAS if i["cat"] == cat], key=lambda x: (['alto','medio','baixo'].index(x['uso']), -x.get('pop', 0)))
-        if not itens: continue
-        por_slug = {i["slug"]: i for i in IAS}
-        top = [por_slug[x] for x in ESCOLHA_TOP.get(cat, []) if x in por_slug]
-        top = (top + [i for i in itens if i not in top])[:3]
-        bts += f'<button class="op" type="button" data-op="{cat}"><span>{emo}</span>{e(txt)}</button>'
-        res += f'<div class="res" id="r-{cat}"><h3>{emo} As melhores IAs grátis para {e(txt.lower())}:</h3>{"".join(item_escolha(i) for i in top)}<a class="vertodas" href="/categoria/{cat}/">Ver todas as {len(itens)} →</a></div>'
-    return f'<section class="escolha" id="escolha"><h2>👉 O que você quer fazer?</h2><p class="sub2">Toque numa opção e veja as IAs grátis que fazem isso.</p><div class="opcoes">{bts}</div>{res}</section>'
-
 # ---------------- início ----------------
 destaque = next(i for i in IAS if i.get("destaque"))
 pops = [i for i in IAS if i.get("pop")]
@@ -229,8 +188,9 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span></div>
 <div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div></div>
 </section>
-{bloco_escolha()}
-{INSTBOX}
+<div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Instale o app grátis</b><p>Fica na sua tela inicial, abre rapidinho e toda semana tem IA grátis nova.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
+<div class="sec"><h2>🧰 Ferramentas grátis</h2></div>
+<div class="ferr"><a href="/prompts/"><div class="e">✨</div><b>Gerador de prompts</b><p>Monte o pedido perfeito para qualquer IA.</p></a><a href="/guias/"><div class="e">📖</div><b>Guias passo a passo</b><p>Currículo, estudos, imagens e redes sociais.</p></a></div>
 <div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
 <div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div>
 <div class="sec"><h2>⭐ IA da semana</h2></div>
@@ -253,8 +213,6 @@ var sem=function(s){{return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').
 function filtra(){{var t=sem(q.value.trim()),n=0;cards.forEach(function(c){{var ok=(f==='todas'||c.dataset.cat===f)&&(!t||t.split(/\\s+/).every(function(p){{return sem(c.dataset.busca).indexOf(p)>-1}}));c.style.display=ok?'':'none';if(ok)n++}});vazio.style.display=n?'none':'block'}}
 q.addEventListener('input',function(){{if(q.value&&location.hash!=='#todas'){{document.getElementById('todas').scrollIntoView({{behavior:'smooth'}})}}filtra()}});
 document.querySelectorAll('#filtros .cat').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('#filtros .cat').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');f=b.dataset.f;filtra()}}}});
-document.querySelectorAll('#escolha .op').forEach(function(b){{b.onclick=function(){{var on=b.classList.contains('on');document.querySelectorAll('#escolha .op').forEach(function(x){{x.classList.remove('on')}});document.querySelectorAll('#escolha .res').forEach(function(x){{x.classList.remove('on')}});if(on)return;b.classList.add('on');var r=document.getElementById('r-'+b.dataset.op);r.classList.add('on');r.scrollIntoView({{behavior:'smooth',block:'nearest'}});try{{gtag('event','escolha_opcao',{{opcao:b.dataset.op}})}}catch(x){{}}}}}});
-document.querySelectorAll('#escolha [data-abrir]').forEach(function(a){{a.addEventListener('click',function(){{try{{gtag('event','abrir_ia',{{ia:a.dataset.abrir,origem:'escolha'}})}}catch(x){{}}}})}});
 }})();
 </script>
 """ + rodape()
@@ -298,7 +256,6 @@ for ia in IAS:
 {AD.format('ia-1')}
 <div class="box"><h2>📲 Como usar, passo a passo</h2><ol>{passos}</ol></div>
 <div class="box dica"><h2>💡 Dica</h2><p>{e(ia['dica'])}</p></div>
-{INSTBOX}
 <p class="aviso">As condições do plano grátis podem mudar a qualquer momento. Confira sempre no site oficial: <a href="{ia['url']}" target="_blank" rel="noopener nofollow" style="color:#a78bfa">{e(ia['url'].replace('https://',''))}</a></p>
 {AD.format('ia-2')}
 <div class="sec"><h2>Você também pode gostar</h2></div>
@@ -368,22 +325,23 @@ pagina("/termos/", "Termos de uso", "Termos de uso do IA Grátis BR.", """
 
 escreve("/404.html", head("Página não encontrada — IA Grátis BR", "Página não encontrada.", "/404") + '<main class="wrap texto"><h1>Ops! Página não encontrada 😅</h1><p>Mas tem muita IA grátis esperando por você.</p><p><a class="btn" href="/">Ver todas as IAs</a></p></main>' + rodape())
 
+exec(open(os.path.join(os.path.dirname(__file__),'extras.py'),encoding='utf-8').read())
 # ---------------- arquivos extras ----------------
-with open(os.path.join(OUT, "estilo.css"), "w") as f: f.write(CSS)
+with open(os.path.join(OUT, "estilo.css"), "w") as f: f.write(CSS + EXTRA_CSS)
 with open(os.path.join(OUT, "icone.svg"), "w") as f: f.write(ICONE_SVG)
 for a in os.listdir(ASSETS): shutil.copy(os.path.join(ASSETS, a), OUT)
 man = {"name": "IA Grátis BR", "short_name": "IA Grátis", "description": SITE["descricao"], "lang": "pt-BR", "start_url": "/?app=1", "scope": "/", "display": "standalone",
        "background_color": "#0b0b14", "theme_color": "#0b0b14", "icons": [{"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "/icone-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
-       "shortcuts": [{"name": "Novidades da semana", "url": "/novidades/"}]}
+       "shortcuts": [{"name": "Gerador de prompts", "url": "/prompts/"}, {"name": "Novidades da semana", "url": "/novidades/"}]}
 with open(os.path.join(OUT, "manifest.webmanifest"), "w") as f: json.dump(man, f, ensure_ascii=False)
 with open(os.path.join(OUT, "sw.js"), "w") as f: f.write("""// IA Grátis BR: abre rápido e funciona sem internet nas páginas já visitadas
 var C='iagb-""" + ULT["data"] + """';
-self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['/','/novidades/','/estilo.css','/icone-192.png'])}))});
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['/','/novidades/','/prompts/','/estilo.css','/icone-192.png'])}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 e.respondWith(fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r).then(function(m){return m||caches.match('/')})}))});
 """)
-urls = ["/", "/novidades/", "/sobre/", "/contato/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS]
+urls = ["/", "/novidades/", "/sobre/", "/contato/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS] + EXTRA_URLS
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{DOM}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 with open(os.path.join(OUT, "ads.txt"), "w") as f:
