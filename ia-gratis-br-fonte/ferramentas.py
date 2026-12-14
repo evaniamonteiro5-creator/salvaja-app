@@ -6,13 +6,13 @@ EXTRA_CSS += r"""
 .streak{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.streak div{flex:1;min-width:92px;padding:12px;border-radius:14px;background:#121221;border:1px solid #23233a;text-align:center}.streak b{display:block;font-size:22px}.streak span{font-size:12.5px;color:#b9b9cf}.streak b span{font-size:inherit;color:inherit}
 .fr{padding:14px;border-radius:16px;background:#121221;border:1px solid #23233a;margin:10px 0}.fr .en{font-size:18px;font-weight:800}.fr .pt{color:#b9b9cf;font-size:14.5px;margin-top:4px}.fr .pt.esc{filter:blur(6px);cursor:pointer}.fr .fcat{font-size:11.5px;color:#67e8f9;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
 .fr .bts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.fr .bts button,.qz button{font:inherit;font-size:14px;font-weight:800;padding:9px 13px;border-radius:11px;border:0;background:#1d1d33;color:#fff;cursor:pointer}
-.qz .op{display:block;width:100%;text-align:left;margin:8px 0;padding:13px!important;font-size:15.5px!important}.qz .op.ok{background:#065f46}.qz .op.no{background:#7f1d1d}
+.qz .qop{display:block;width:100%;text-align:left;margin:8px 0;padding:13px!important;font-size:15.5px!important}.qz .qop.ok{background:#065f46}.qz .qop.no{background:#7f1d1d}
 .qz .pg{font-size:13px;color:#b9b9cf}.qz h3{font-size:19px;margin:6px 0 4px}
 .alvo{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;line-height:1.7;padding:14px;border-radius:14px;background:#0e0e1a;border:1px solid #2a2a44;word-break:break-word;white-space:pre-wrap;user-select:none}
 .alvo .k{color:#34d399}.alvo .x{color:#fff;background:#b91c1c;border-radius:3px}.alvo .c{border-bottom:3px solid #67e8f9}.alvo .r{color:#6b6b88}
 .dig{width:100%;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;padding:12px;border-radius:12px;border:1px solid #2a2a44;background:#0e0e1a;color:#fff;margin-top:10px;resize:none}
 .lic{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.lic button{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;border:1px solid #2a2a44;background:#16162a;color:#d6d6ea;cursor:pointer}.lic button.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:transparent;color:#fff;font-weight:800}.lic button.feito::after{content:" ✓";color:#34d399}
-.res{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#0b1f26;border:1px solid #1f4b58}.res.on{display:block}
+.dres{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#0b1f26;border:1px solid #1f4b58}.dres.on{display:block}
 .troca{display:flex;gap:8px;align-items:center}.troca select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 10px;border-radius:12px;border:1px solid #2a2a44;background:#0e0e1a;color:#fff}.troca button{font:inherit;font-size:18px;padding:9px 12px;border-radius:12px;border:1px solid #2a2a44;background:#16162a;color:#fff;cursor:pointer}
 """
 
@@ -149,9 +149,9 @@ function pergunta(){if(qi>=ordem.length)return fim();var f=ordem[qi],ops=[f[1]];
 while(ops.length<3){var o=F[Math.floor(Math.random()*F.length)][1];if(ops.indexOf(o)<0)ops.push(o)}emb(ops);
 Q.innerHTML='<div class="pg">Pergunta '+(qi+1)+' de '+ordem.length+'</div><h3></h3><p style="color:#b9b9cf;font-size:14px">Qual é a frase certa em inglês?</p>';
 Q.querySelector('h3').textContent=f[2];
-ops.forEach(function(o){var b=d.createElement('button');b.type='button';b.className='op';b.textContent=o;b.onclick=function(){
+ops.forEach(function(o){var b=d.createElement('button');b.type='button';b.className='qop';b.textContent=o;b.onclick=function(){
 if(Q.getAttribute('data-r'))return;Q.setAttribute('data-r','1');var ok=o===f[1];if(ok)ac++;b.classList.add(ok?'ok':'no');
-if(!ok)Q.querySelectorAll('.op').forEach(function(x){if(x.textContent===f[1])x.classList.add('ok')});fala(f[1]);
+if(!ok)Q.querySelectorAll('.qop').forEach(function(x){if(x.textContent===f[1])x.classList.add('ok')});fala(f[1]);
 setTimeout(function(){Q.removeAttribute('data-r');qi++;pergunta()},ok?900:1900)};Q.appendChild(b)})}
 function fim(){var s=ld(),seq=s.seq||0;if(s.ult!==dn){seq=(s.ult===dn-1)?seq+1:1;s.ult=dn;s.seq=seq;s.tot=(s.tot||0)+N;if(seq>(s.rec||0))s.rec=seq;sv(s)}
 Q.innerHTML='<h3>'+(ac===ordem.length?'🏆 Perfeito!':ac>=3?'👏 Mandou bem!':'💪 Bora treinar mais!')+'</h3><p>Você acertou <b>'+ac+' de '+ordem.length+'</b>. Volte amanhã para 5 frases novas e manter sua sequência 🔥.</p><div class="acoes"><button type="button" class="pri" id="denovo">Fazer de novo</button></div>';
@@ -246,7 +246,7 @@ escreve("/digitacao/", head("Curso de digitação grátis online em português �
 <div class="streak"><div><b id="wpm">0</b><span>palavras/min</span></div><div><b id="prec">100%</b><span>precisão</span></div><div><b id="rec">—</b><span>seu recorde</span></div></div>
 <div class="alvo" id="alvo"></div>
 <textarea class="dig" id="dig" rows="3" placeholder="Comece a digitar aqui o texto acima…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-<div class="res" id="res"></div>
+<div class="dres" id="res"></div>
 </div>
 {AD.format('digitacao')}
 <div class="texto">

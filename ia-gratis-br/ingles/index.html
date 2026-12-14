@@ -62,9 +62,9 @@ function pergunta(){if(qi>=ordem.length)return fim();var f=ordem[qi],ops=[f[1]];
 while(ops.length<3){var o=F[Math.floor(Math.random()*F.length)][1];if(ops.indexOf(o)<0)ops.push(o)}emb(ops);
 Q.innerHTML='<div class="pg">Pergunta '+(qi+1)+' de '+ordem.length+'</div><h3></h3><p style="color:#b9b9cf;font-size:14px">Qual é a frase certa em inglês?</p>';
 Q.querySelector('h3').textContent=f[2];
-ops.forEach(function(o){var b=d.createElement('button');b.type='button';b.className='op';b.textContent=o;b.onclick=function(){
+ops.forEach(function(o){var b=d.createElement('button');b.type='button';b.className='qop';b.textContent=o;b.onclick=function(){
 if(Q.getAttribute('data-r'))return;Q.setAttribute('data-r','1');var ok=o===f[1];if(ok)ac++;b.classList.add(ok?'ok':'no');
-if(!ok)Q.querySelectorAll('.op').forEach(function(x){if(x.textContent===f[1])x.classList.add('ok')});fala(f[1]);
+if(!ok)Q.querySelectorAll('.qop').forEach(function(x){if(x.textContent===f[1])x.classList.add('ok')});fala(f[1]);
 setTimeout(function(){Q.removeAttribute('data-r');qi++;pergunta()},ok?900:1900)};Q.appendChild(b)})}
 function fim(){var s=ld(),seq=s.seq||0;if(s.ult!==dn){seq=(s.ult===dn-1)?seq+1:1;s.ult=dn;s.seq=seq;s.tot=(s.tot||0)+N;if(seq>(s.rec||0))s.rec=seq;sv(s)}
 Q.innerHTML='<h3>'+(ac===ordem.length?'🏆 Perfeito!':ac>=3?'👏 Mandou bem!':'💪 Bora treinar mais!')+'</h3><p>Você acertou <b>'+ac+' de '+ordem.length+'</b>. Volte amanhã para 5 frases novas e manter sua sequência 🔥.</p><div class="acoes"><button type="button" class="pri" id="denovo">Fazer de novo</button></div>';
@@ -75,12 +75,12 @@ d.getElementById('btQuiz').onclick=comeca;placar();
 </script><footer><div class="wrap"><div class="logo">IA Grátis <span class="grad">BR</span></div>
 As melhores inteligências artificiais grátis, organizadas por categoria, com tutorial em português.<br><a href="/categoria/chat/">Assistentes de IA</a> · <a href="/categoria/imagem/">Criar imagens</a> · <a href="/categoria/foto/">Editar fotos</a> · <a href="/categoria/video/">Vídeo</a> · <a href="/categoria/voz/">Voz e áudio</a> · <a href="/categoria/musica/">Música</a> · <a href="/categoria/design/">Design e slides</a> · <a href="/categoria/estudos/">Estudos</a> · <a href="/categoria/trabalho/">Trabalho</a> · <a href="/categoria/codigo/">Programação</a><br>
 <a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
-<span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado toda semana — última atualização em 13/12/2026.</span>
+<span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado toda semana — última atualização em 14/12/2026.</span>
 </div></footer>
 <div class="modal" id="mInst"><div class="mc"><h3>📲 Instalar o IA Grátis BR</h3><ol id="mPassos"></ol><button class="btn" type="button" id="mFecha">Entendi</button></div></div>
 <script>
 (function(){
-var ULT='2026-12-13',d=document,h=d.documentElement,ev=null;
+var ULT='2026-12-14',d=document,h=d.documentElement,ev=null;
 var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(app)h.classList.add('app');
 try{if(localStorage.getItem('iagb_nov')!==ULT){if(location.pathname.indexOf('/novidades/')===0)localStorage.setItem('iagb_nov',ULT);else d.getElementById('nv').classList.add('tem')}}catch(x){}
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});
