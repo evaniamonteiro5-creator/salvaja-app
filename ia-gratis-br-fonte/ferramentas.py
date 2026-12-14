@@ -16,7 +16,8 @@ EXTRA_CSS += r"""
 .troca{display:flex;gap:8px;align-items:center}.troca select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 10px;border-radius:12px;border:1px solid #2a2a44;background:#0e0e1a;color:#fff}.troca button{font:inherit;font-size:18px;padding:9px 12px;border-radius:12px;border:1px solid #2a2a44;background:#16162a;color:#fff;cursor:pointer}
 """
 
-APOIO_BOX = '<div class="apbox"><b>💜 Gostou? Apoie o IA Grátis BR</b><p>O site é 100% gratuito. Se ele te ajudou, você pode apoiar com qualquer valor pelo Pix.</p><a class="btn" href="/apoie/">💜 Apoiar com Pix</a></div>'
+APOIO_ATIVO = False  # ligar depois que o AdSense aprovar
+APOIO_BOX = '' if not APOIO_ATIVO else '<div class="apbox"><b>💜 Gostou? Apoie o IA Grátis BR</b><p>O site é 100% gratuito. Se ele te ajudou, você pode apoiar com qualquer valor pelo Pix.</p><a class="btn" href="/apoie/">💜 Apoiar com Pix</a></div>'
 
 # ---------------- Inglês todo dia ----------------
 FRASES = [
@@ -343,7 +344,7 @@ d.getElementById('cpCod').onclick=function(){cp(d.getElementById('cod').textCont
 d.getElementById('cpCh').onclick=function(){cp(d.getElementById('ch').textContent,this);if(window.gtag)gtag('event','apoio_pix',{tipo:'chave'})};})();
 """
 
-escreve("/apoie/", head("Apoie o IA Grátis BR com Pix", "O IA Grátis BR é gratuito. Se o site te ajudou, apoie com qualquer valor pelo Pix.", "/apoie/") + f"""<main class="wrap">
+if APOIO_ATIVO: escreve("/apoie/", head("Apoie o IA Grátis BR com Pix", "O IA Grátis BR é gratuito. Se o site te ajudou, apoie com qualquer valor pelo Pix.", "/apoie/") + f"""<main class="wrap">
 <div class="migalha"><a href="/">Início</a> › Apoie o site</div>
 <div class="tool apoio">
 <h1 style="font-size:26px">💜 Apoie o IA Grátis BR</h1>
@@ -362,4 +363,4 @@ escreve("/apoie/", head("Apoie o IA Grátis BR com Pix", "O IA Grátis BR é gra
 </main>
 <script>{APOIE_JS}</script>""" + rodape())
 
-EXTRA_URLS += ["/apoie/"]
+EXTRA_URLS += ["/apoie/"] if APOIO_ATIVO else []
