@@ -86,6 +86,16 @@ nav.menu{align-items:center}.nv{position:relative}.nv i{display:none;position:ab
 .semana{margin:26px 0 10px;font-size:19px;font-weight:800}.semana small{display:block;font-size:12.5px;color:#8a8aa3;font-weight:600}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}.modal.on{display:flex}
 .modal .mc{background:#151524;border:1px solid #2a2a40;border-radius:22px;max-width:460px;width:100%;padding:22px}.modal h3{font-size:20px;margin-bottom:10px}.modal ol{padding-left:22px;color:#d4d4e6;font-size:15.5px}.modal li{margin:8px 0}.modal .btn{margin-top:14px;width:100%;justify-content:center;border:0;cursor:pointer;font-family:inherit}
+.escolha{margin-top:22px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#14122b,#1b1740);border:1px solid #2e2a5a}
+.escolha h2{font-size:21px;font-weight:900}.escolha .sub2{font-size:13.5px;color:#b9b9cf;margin:2px 0 12px}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(min-width:760px){.opcoes{grid-template-columns:repeat(5,1fr)}}
+.op{font-family:inherit;color:#fff;background:#1d1b36;border:1px solid #34306a;border-radius:14px;padding:12px 10px;font-size:14.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}
+.op span{font-size:22px}.op.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:transparent}
+.res{display:none;margin-top:14px}.res.on{display:block}.res h3{font-size:16px;margin-bottom:8px}
+.ri{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:12px;margin-bottom:8px}
+.ri .ic{width:44px;height:44px;font-size:19px;border-radius:12px}.ri .tut{font-size:12.5px;font-weight:700;color:var(--roxo);display:inline-block;margin-top:4px}
+.abrir{flex:none;background:linear-gradient(90deg,#0891b2,#7c3aed);color:#fff;font-weight:800;font-size:14px;padding:10px 13px;border-radius:12px}
+.vertodas{display:block;text-align:center;font-size:14px;font-weight:700;color:var(--roxo);padding:8px}
 """
 
 ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="27" fill="#fff" text-anchor="middle">IA</text><circle cx="49" cy="15" r="5" fill="#fde68a"/></svg>"""
@@ -171,6 +181,27 @@ def novidade(it):
     lk = f'<a class="lk" href="/ia/{slug}/">Ver tutorial →</a>' if slug else ""
     return f'<div class="ni"><div class="em">{EMO[tipo]}</div><div><b>{e(tit)}</b><p>{e(txt)}</p>{lk}</div></div>'
 
+# ---------------- "O que você quer fazer?" ----------------
+ACOES = [("imagem","🎨","Criar imagem"),("video","🎬","Fazer vídeo"),("musica","🎵","Fazer música"),("foto","🧽","Editar foto"),
+         ("voz","🎙️","Voz e narração"),("chat","💬","Tirar dúvidas"),("codigo","🌐","Criar site ou app"),("design","🖼️","Posts e slides"),
+         ("estudos","📚","Estudar"),("trabalho","💼","Trabalho")]
+# as 3 primeiras de cada opção (se a IA sair do site, entra a próxima da categoria automaticamente)
+ESCOLHA_TOP = {"imagem": ["gemini", "microsoft-designer", "seaart"], "video": ["kling", "google-flow", "pixverse"], "codigo": ["lovable", "cursor", "github-copilot"]}
+def item_escolha(ia):
+    return f'<div class="ri"><div class="ic" style="background:{ia["cor"]}">{ia["nome"][0].upper()}</div><div class="inf"><b>{e(ia["nome"])}</b><p>{e(ia["resumo"])}</p><div class="tags">{uso_tag(ia)}</div><a class="tut" href="/ia/{ia["slug"]}/">Como usar (passo a passo) →</a></div><a class="abrir" href="{ia["url"]}" target="_blank" rel="noopener nofollow" data-abrir="{ia["slug"]}">Abrir ↗</a></div>'
+INSTBOX = '<div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>📲 Instale o app e não perca as atualizações</b><p>Toda semana tem novidade: IAs novas e grátis pra você. O app fica na tela inicial do celular e abre rapidinho.</p><button class="inst" type="button" data-inst>Instalar o app grátis</button></div></div>'
+def bloco_escolha():
+    bts, res = "", ""
+    for cat, emo, txt in ACOES:
+        itens = sorted([i for i in IAS if i["cat"] == cat], key=lambda x: (['alto','medio','baixo'].index(x['uso']), -x.get('pop', 0)))
+        if not itens: continue
+        por_slug = {i["slug"]: i for i in IAS}
+        top = [por_slug[x] for x in ESCOLHA_TOP.get(cat, []) if x in por_slug]
+        top = (top + [i for i in itens if i not in top])[:3]
+        bts += f'<button class="op" type="button" data-op="{cat}"><span>{emo}</span>{e(txt)}</button>'
+        res += f'<div class="res" id="r-{cat}"><h3>{emo} As melhores IAs grátis para {e(txt.lower())}:</h3>{"".join(item_escolha(i) for i in top)}<a class="vertodas" href="/categoria/{cat}/">Ver todas as {len(itens)} →</a></div>'
+    return f'<section class="escolha" id="escolha"><h2>👉 O que você quer fazer?</h2><p class="sub2">Toque numa opção e veja as IAs grátis que fazem isso.</p><div class="opcoes">{bts}</div>{res}</section>'
+
 # ---------------- início ----------------
 destaque = next(i for i in IAS if i.get("destaque"))
 pops = [i for i in IAS if i.get("pop")]
@@ -188,7 +219,8 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span></div>
 <div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div></div>
 </section>
-<div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Instale o app grátis</b><p>Fica na sua tela inicial, abre rapidinho e toda semana tem IA grátis nova.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
+{bloco_escolha()}
+{INSTBOX}
 <div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
 <div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div>
 <div class="sec"><h2>⭐ IA da semana</h2></div>
@@ -211,6 +243,8 @@ var sem=function(s){{return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').
 function filtra(){{var t=sem(q.value.trim()),n=0;cards.forEach(function(c){{var ok=(f==='todas'||c.dataset.cat===f)&&(!t||t.split(/\\s+/).every(function(p){{return sem(c.dataset.busca).indexOf(p)>-1}}));c.style.display=ok?'':'none';if(ok)n++}});vazio.style.display=n?'none':'block'}}
 q.addEventListener('input',function(){{if(q.value&&location.hash!=='#todas'){{document.getElementById('todas').scrollIntoView({{behavior:'smooth'}})}}filtra()}});
 document.querySelectorAll('#filtros .cat').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('#filtros .cat').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');f=b.dataset.f;filtra()}}}});
+document.querySelectorAll('#escolha .op').forEach(function(b){{b.onclick=function(){{var on=b.classList.contains('on');document.querySelectorAll('#escolha .op').forEach(function(x){{x.classList.remove('on')}});document.querySelectorAll('#escolha .res').forEach(function(x){{x.classList.remove('on')}});if(on)return;b.classList.add('on');var r=document.getElementById('r-'+b.dataset.op);r.classList.add('on');r.scrollIntoView({{behavior:'smooth',block:'nearest'}});try{{gtag('event','escolha_opcao',{{opcao:b.dataset.op}})}}catch(x){{}}}}}});
+document.querySelectorAll('#escolha [data-abrir]').forEach(function(a){{a.addEventListener('click',function(){{try{{gtag('event','abrir_ia',{{ia:a.dataset.abrir,origem:'escolha'}})}}catch(x){{}}}})}});
 }})();
 </script>
 """ + rodape()
@@ -254,6 +288,7 @@ for ia in IAS:
 {AD.format('ia-1')}
 <div class="box"><h2>📲 Como usar, passo a passo</h2><ol>{passos}</ol></div>
 <div class="box dica"><h2>💡 Dica</h2><p>{e(ia['dica'])}</p></div>
+{INSTBOX}
 <p class="aviso">As condições do plano grátis podem mudar a qualquer momento. Confira sempre no site oficial: <a href="{ia['url']}" target="_blank" rel="noopener nofollow" style="color:#a78bfa">{e(ia['url'].replace('https://',''))}</a></p>
 {AD.format('ia-2')}
 <div class="sec"><h2>Você também pode gostar</h2></div>
