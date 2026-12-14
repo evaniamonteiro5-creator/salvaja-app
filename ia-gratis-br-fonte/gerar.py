@@ -99,7 +99,7 @@ nav.menu{align-items:center}.nv{position:relative}.nv i{display:none;position:ab
 .vertodas{display:block;text-align:center;font-size:14px;font-weight:700;color:var(--roxo);padding:8px}
 """
 
-ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e4f7"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g transform="translate(256 262) scale(.96) translate(-256 -262)"><line x1="256" y1="148" x2="256" y2="104" stroke="#f8fafc" stroke-width="14" stroke-linecap="round"/>
+ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e4f7"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g transform="translate(256 262) scale(1.28) translate(-256 -221)"><line x1="256" y1="148" x2="256" y2="104" stroke="#f8fafc" stroke-width="14" stroke-linecap="round"/>
 <circle cx="256" cy="92" r="24" fill="#fde68a"/><circle cx="249" cy="85" r="7" fill="#fff" opacity=".8"/>
 <rect x="98" y="222" width="40" height="84" rx="18" fill="#c7c3f2"/><rect x="374" y="222" width="40" height="84" rx="18" fill="#c7c3f2"/>
 <rect x="120" y="146" width="272" height="228" rx="78" fill="url(#h)"/>
@@ -108,8 +108,17 @@ ICONE_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><de
 <circle cx="220" cy="240" r="8" fill="#fff"/><circle cx="308" cy="240" r="8" fill="#fff"/>
 <path d="M222 294 Q256 320 290 294" fill="none" stroke="#22d3ee" stroke-width="11" stroke-linecap="round"/>
 <circle cx="180" cy="300" r="11" fill="#f472b6" opacity=".55"/><circle cx="332" cy="300" r="11" fill="#f472b6" opacity=".55"/>
-<rect x="190" y="388" width="132" height="58" rx="22" fill="url(#h)"/>
-<text x="256" y="430" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="38" fill="#7c3aed">IA</text></g></svg>"""
+</g></svg>"""
+ICONE_MASK_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0891b2"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e4f7"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/><g transform="translate(256 250) scale(1.04) translate(-256 -221)"><line x1="256" y1="148" x2="256" y2="104" stroke="#f8fafc" stroke-width="14" stroke-linecap="round"/>
+<circle cx="256" cy="92" r="24" fill="#fde68a"/><circle cx="249" cy="85" r="7" fill="#fff" opacity=".8"/>
+<rect x="98" y="222" width="40" height="84" rx="18" fill="#c7c3f2"/><rect x="374" y="222" width="40" height="84" rx="18" fill="#c7c3f2"/>
+<rect x="120" y="146" width="272" height="228" rx="78" fill="url(#h)"/>
+<rect x="154" y="186" width="204" height="150" rx="56" fill="#1e1b4b"/>
+<ellipse cx="212" cy="250" rx="25" ry="29" fill="#22d3ee"/><ellipse cx="300" cy="250" rx="25" ry="29" fill="#22d3ee"/>
+<circle cx="220" cy="240" r="8" fill="#fff"/><circle cx="308" cy="240" r="8" fill="#fff"/>
+<path d="M222 294 Q256 320 290 294" fill="none" stroke="#22d3ee" stroke-width="11" stroke-linecap="round"/>
+<circle cx="180" cy="300" r="11" fill="#f472b6" opacity=".55"/><circle cx="332" cy="300" r="11" fill="#f472b6" opacity=".55"/>
+</g></svg>"""
 
 
 USO_TXT = {"alto": ("🟢", "Dá pra usar bastante"), "medio": ("🟡", "Grátis, mas limitado"), "baixo": ("🔴", "Só dá pra testar")}
@@ -381,7 +390,7 @@ with open(os.path.join(OUT, "estilo.css"), "w") as f: f.write(CSS + EXTRA_CSS)
 with open(os.path.join(OUT, "icone.svg"), "w") as f: f.write(ICONE_SVG)
 for a in os.listdir(ASSETS): shutil.copy(os.path.join(ASSETS, a), OUT)
 man = {"name": "IA Grátis BR", "short_name": "IA Grátis", "description": SITE["descricao"], "lang": "pt-BR", "start_url": "/?app=1", "scope": "/", "display": "standalone",
-       "background_color": "#0b0b14", "theme_color": "#0b0b14", "icons": [{"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "/icone-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+       "background_color": "#0b0b14", "theme_color": "#0b0b14", "icons": [{"src": "/icone-192.png?v=3", "sizes": "192x192", "type": "image/png"}, {"src": "/icone-512.png?v=3", "sizes": "512x512", "type": "image/png"}, {"src": "/icone-mask-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
        "shortcuts": [{"name": "Inglês todo dia", "url": "/ingles/"}, {"name": "Curso de digitação", "url": "/digitacao/"}, {"name": "Gerador de prompts", "url": "/prompts/"}, {"name": "Novidades da semana", "url": "/novidades/"}]}
 with open(os.path.join(OUT, "manifest.webmanifest"), "w") as f: json.dump(man, f, ensure_ascii=False)
 with open(os.path.join(OUT, "sw.js"), "w") as f: f.write("""// IA Grátis BR: abre rápido e funciona sem internet nas páginas já visitadas
