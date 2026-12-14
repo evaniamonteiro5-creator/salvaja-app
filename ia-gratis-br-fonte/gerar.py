@@ -119,7 +119,7 @@ def head(titulo, desc, caminho, extra=""):
 {extra}
 </head><body>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
-<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/prompts/">✨ Prompts</a><a class="esc" href="/guias/">Guias</a><a class="nv" id="nv" href="/novidades/" aria-label="Novidades">🆕<span class="tx"> Novidades</span><i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
+<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/ferramentas/">🧰 Ferramentas</a><a class="esc" href="/guias/">Guias</a><a class="nv" id="nv" href="/novidades/" aria-label="Novidades">🆕<span class="tx"> Novidades</span><i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
 """
 
 
@@ -191,7 +191,8 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 </section>
 <div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Instale o app grátis</b><p>Fica na sua tela inicial, abre rapidinho e toda semana tem IA grátis nova.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
 <div class="sec"><h2>🧰 Ferramentas grátis</h2></div>
-<div class="ferr"><a href="/prompts/"><div class="e">✨</div><b>Gerador de prompts</b><p>Monte o pedido perfeito para qualquer IA.</p></a><a href="/guias/"><div class="e">📖</div><b>Guias passo a passo</b><p>Currículo, estudos, imagens e redes sociais.</p></a></div>
+<div class="ferr"><a href="/ingles/"><div class="e">🇺🇸</div><b>Inglês todo dia</b><p>5 frases por dia com áudio e quiz.</p></a><a href="/digitacao/"><div class="e">⌨️</div><b>Curso de digitação</b><p>Lições e teste de velocidade.</p></a><a href="/tradutor/"><div class="e">🌎</div><b>Tradutor rápido</b><p>Português, inglês, espanhol e mais.</p></a><a href="/prompts/"><div class="e">✨</div><b>Gerador de prompts</b><p>Monte o pedido perfeito para qualquer IA.</p></a></div>
+<p style="margin-top:8px"><a href="/ferramentas/" style="color:#a78bfa;font-weight:800">Ver todas as ferramentas →</a></p>
 <div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
 <div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div>
 <div class="sec"><h2>⭐ IA da semana</h2></div>
@@ -328,17 +329,18 @@ pagina("/termos/", "Termos de uso", "Termos de uso do IA Grátis BR.", """
 escreve("/404.html", head("Página não encontrada — IA Grátis BR", "Página não encontrada.", "/404") + '<main class="wrap texto"><h1>Ops! Página não encontrada 😅</h1><p>Mas tem muita IA grátis esperando por você.</p><p><a class="btn" href="/">Ver todas as IAs</a></p></main>' + rodape())
 
 exec(open(os.path.join(os.path.dirname(__file__),'extras.py'),encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(__file__),'ferramentas.py'),encoding='utf-8').read())
 # ---------------- arquivos extras ----------------
 with open(os.path.join(OUT, "estilo.css"), "w") as f: f.write(CSS + EXTRA_CSS)
 with open(os.path.join(OUT, "icone.svg"), "w") as f: f.write(ICONE_SVG)
 for a in os.listdir(ASSETS): shutil.copy(os.path.join(ASSETS, a), OUT)
 man = {"name": "IA Grátis BR", "short_name": "IA Grátis", "description": SITE["descricao"], "lang": "pt-BR", "start_url": "/?app=1", "scope": "/", "display": "standalone",
        "background_color": "#0b0b14", "theme_color": "#0b0b14", "icons": [{"src": "/icone-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icone-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "/icone-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
-       "shortcuts": [{"name": "Gerador de prompts", "url": "/prompts/"}, {"name": "Novidades da semana", "url": "/novidades/"}]}
+       "shortcuts": [{"name": "Inglês todo dia", "url": "/ingles/"}, {"name": "Curso de digitação", "url": "/digitacao/"}, {"name": "Gerador de prompts", "url": "/prompts/"}, {"name": "Novidades da semana", "url": "/novidades/"}]}
 with open(os.path.join(OUT, "manifest.webmanifest"), "w") as f: json.dump(man, f, ensure_ascii=False)
 with open(os.path.join(OUT, "sw.js"), "w") as f: f.write("""// IA Grátis BR: abre rápido e funciona sem internet nas páginas já visitadas
 var C='iagb-""" + ULT["data"] + """';
-self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['/','/novidades/','/prompts/','/estilo.css','/icone-192.png'])}))});
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['/','/novidades/','/prompts/','/ferramentas/','/ingles/','/digitacao/','/tradutor/','/estilo.css','/icone-192.png'])}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 e.respondWith(fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r).then(function(m){return m||caches.match('/')})}))});
