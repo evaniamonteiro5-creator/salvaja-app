@@ -16,6 +16,8 @@ EXTRA_CSS += r"""
 .troca{display:flex;gap:8px;align-items:center}.troca select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 10px;border-radius:12px;border:1px solid #2a2a44;background:#0e0e1a;color:#fff}.troca button{font:inherit;font-size:18px;padding:9px 12px;border-radius:12px;border:1px solid #2a2a44;background:#16162a;color:#fff;cursor:pointer}
 """
 
+APOIO_BOX = '<div class="apbox"><b>💜 Gostou? Apoie o IA Grátis BR</b><p>O site é 100% gratuito. Se ele te ajudou, você pode apoiar com qualquer valor pelo Pix.</p><a class="btn" href="/apoie/">💜 Apoiar com Pix</a></div>'
+
 # ---------------- Inglês todo dia ----------------
 FRASES = [
  ("Básico","Nice to meet you.","Prazer em conhecer você."),
@@ -178,6 +180,7 @@ escreve("/ingles/", head("Inglês todo dia grátis: 5 frases por dia com áudio 
 <div class="dica">💡 Instale o app do IA Grátis BR e deixe o Inglês todo dia na tela inicial. Fica mais fácil não perder a sequência 🔥.</div>
 </div>
 <div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Não perca sua sequência</b><p>Instale o app e abra direto no Inglês todo dia.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
+{APOIO_BOX}
 </main>
 <script>{ING_JS.replace('__FR__', _json.dumps(FRASES, ensure_ascii=False))}</script>""" + rodape())
 
@@ -252,6 +255,7 @@ escreve("/digitacao/", head("Curso de digitação grátis online em português �
 <p>Até 25 palavras por minuto é iniciante. De 35 a 45 já é bom para a maioria dos empregos de escritório. Acima de 60 é rápido. Muitas vagas de recepção, telemarketing e digitação pedem pelo menos 40.</p>
 <div class="dica">💡 Coloque “digitação: X palavras por minuto” no seu currículo. Veja o <a href="/guias/curriculo-com-ia/" style="color:#a78bfa">guia de currículo com IA</a>.</div>
 </div>
+{APOIO_BOX}
 </main>
 <script>{DIG_JS.replace('__LI__', _json.dumps(LICOES, ensure_ascii=False))}</script>""" + rodape())
 
@@ -317,6 +321,45 @@ escreve("/ferramentas/", head("Ferramentas grátis: inglês, digitação, tradut
 <div class="ferr">{FERR_HTML}</div>
 {AD.format('ferramentas')}
 <div class="instbox"><img class="ico" src="/icone-192.png" alt=""><div><b>Tenha tudo na tela inicial</b><p>Instale o app grátis e abra as ferramentas com um toque.</p><button class="inst" type="button" data-inst>📲 Instalar agora</button></div></div>
+{APOIO_BOX}
 </main>""" + rodape())
 
 EXTRA_URLS += ["/ferramentas/", "/ingles/", "/digitacao/", "/tradutor/"]
+
+# ---------------- Apoie o site (Pix) ----------------
+PIX_CHAVE = "0fe91abc-4d81-4b59-aa7d-7e7d068bfd4f"
+PIX_COPIA = "00020126580014br.gov.bcb.pix01360fe91abc-4d81-4b59-aa7d-7e7d068bfd4f5204000053039865802BR5912IA GRATIS BR6009ITAITINGA62070503***63043D60"
+EXTRA_CSS += r"""
+.apoio{text-align:center}.apoio .qr{width:230px;max-width:80%;border-radius:16px;background:#fff;padding:10px;margin:14px auto;display:block}
+.apoio .cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all;background:#0e0e1a;border:1px solid #2a2a44;border-radius:12px;padding:10px;text-align:left;color:#d6d6ea}
+.apoio .acoes{justify-content:center}.apbox{margin-top:22px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#2a1036,#14142a);border:1px solid #4c1d95}.apbox b{font-size:16px}.apbox p{font-size:13.5px;color:#cfcfe3;margin:4px 0 10px}
+"""
+
+APOIE_JS = r"""
+(function(){var d=document;function cp(t,b){var ok=function(){var o=b.textContent;b.textContent='✅ Copiado!';setTimeout(function(){b.textContent=o},1800)};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok()});else{fb(t);ok()}}
+function fb(t){var a=d.createElement('textarea');a.value=t;d.body.appendChild(a);a.select();try{d.execCommand('copy')}catch(x){}a.remove()}
+d.getElementById('cpCod').onclick=function(){cp(d.getElementById('cod').textContent,this);if(window.gtag)gtag('event','apoio_pix',{tipo:'copia_e_cola'})};
+d.getElementById('cpCh').onclick=function(){cp(d.getElementById('ch').textContent,this);if(window.gtag)gtag('event','apoio_pix',{tipo:'chave'})};})();
+"""
+
+escreve("/apoie/", head("Apoie o IA Grátis BR com Pix", "O IA Grátis BR é gratuito. Se o site te ajudou, apoie com qualquer valor pelo Pix.", "/apoie/") + f"""<main class="wrap">
+<div class="migalha"><a href="/">Início</a> › Apoie o site</div>
+<div class="tool apoio">
+<h1 style="font-size:26px">💜 Apoie o IA Grátis BR</h1>
+<p class="sub" style="margin:8px auto 0">O site e todas as ferramentas são 100% gratuitos. Se ele te ajudou, apoie com <b>qualquer valor</b> pelo Pix. Cada real ajuda a manter o site no ar e com novidades toda semana.</p>
+<img class="qr" src="/pix-qr.svg" alt="QR Code Pix para apoiar o IA Grátis BR" width="230" height="230">
+<p style="font-size:14px;color:#b9b9cf">No computador: abra o app do banco, escolha <b>Pix → Ler QR Code</b> e aponte para a tela.</p>
+<h2 style="font-size:17px;margin-top:16px">No celular: Pix copia e cola</h2>
+<div class="cod" id="cod">{PIX_COPIA}</div>
+<div class="acoes"><button type="button" class="pri" id="cpCod">📋 Copiar código Pix</button></div>
+<p style="font-size:14px;color:#b9b9cf;margin-top:10px">Depois abra o app do banco, escolha <b>Pix copia e cola</b>, cole o código e digite o valor que quiser.</p>
+<h2 style="font-size:17px;margin-top:16px">Ou use a chave aleatória</h2>
+<div class="cod" id="ch" style="text-align:center">{PIX_CHAVE}</div>
+<div class="acoes"><button type="button" id="cpCh">📋 Copiar chave</button></div>
+</div>
+<div class="texto"><p style="font-size:13.5px;color:#8a8aa3;margin-top:14px">O apoio é voluntário e não dá acesso a nada extra: o site continua igual e grátis para todo mundo. Obrigado de coração! 💜</p></div>
+</main>
+<script>{APOIE_JS}</script>""" + rodape())
+
+EXTRA_URLS += ["/apoie/"]

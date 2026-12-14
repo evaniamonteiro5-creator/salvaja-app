@@ -94,3 +94,7 @@ nav.menu{align-items:center}.nv{position:relative}.nv i{display:none;position:ab
 .lic{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.lic button{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;border:1px solid #2a2a44;background:#16162a;color:#d6d6ea;cursor:pointer}.lic button.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:transparent;color:#fff;font-weight:800}.lic button.feito::after{content:" ✓";color:#34d399}
 .res{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#0b1f26;border:1px solid #1f4b58}.res.on{display:block}
 .troca{display:flex;gap:8px;align-items:center}.troca select{flex:1;min-width:0;font:inherit;font-size:15px;padding:11px 10px;border-radius:12px;border:1px solid #2a2a44;background:#0e0e1a;color:#fff}.troca button{font:inherit;font-size:18px;padding:9px 12px;border-radius:12px;border:1px solid #2a2a44;background:#16162a;color:#fff;cursor:pointer}
+
+.apoio{text-align:center}.apoio .qr{width:230px;max-width:80%;border-radius:16px;background:#fff;padding:10px;margin:14px auto;display:block}
+.apoio .cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all;background:#0e0e1a;border:1px solid #2a2a44;border-radius:12px;padding:10px;text-align:left;color:#d6d6ea}
+.apoio .acoes{justify-content:center}.apbox{margin-top:22px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#2a1036,#14142a);border:1px solid #4c1d95}.apbox b{font-size:16px}.apbox p{font-size:13.5px;color:#cfcfe3;margin:4px 0 10px}

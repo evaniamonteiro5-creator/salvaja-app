@@ -127,7 +127,7 @@ def rodape():
     cats = " · ".join(f'<a href="/categoria/{c[0]}/">{e(c[1])}</a>' for c in CATS)
     return f"""<footer><div class="wrap"><div class="logo">IA Grátis <span class="grad">BR</span></div>
 {SITE['descricao']}<br>{cats}<br>
-<a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
+<a href="/apoie/" style="color:#c4b5fd;font-weight:800">💜 Apoie o site</a> · <a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
 <span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado toda semana — última atualização em {data_br(ULT['data'])}.</span>
 </div></footer>
 <div class="modal" id="mInst"><div class="mc"><h3>📲 Instalar o IA Grátis BR</h3><ol id="mPassos"></ol><button class="btn" type="button" id="mFecha">Entendi</button></div></div>
