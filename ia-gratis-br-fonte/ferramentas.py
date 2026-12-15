@@ -386,7 +386,7 @@ main.home{display:flex;flex-direction:column}
 .hcta{display:inline-block;grid-column:3;grid-row:1/span 3;padding:13px 22px;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#a855f7);color:#fff;font-weight:800;white-space:nowrap;box-shadow:0 8px 24px rgba(124,58,237,.45)}
 .pcstats{order:2;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
 .pcstats div{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:16px 20px;border-radius:18px;background:#121221;border:1px solid #23233a;color:#a9a9c2;font-size:13px}.pcstats span{grid-row:1/span 2;font-size:30px}.pcstats b{display:block;color:#fff;font-size:19px}
-.b-pop{order:3}.b-cat{order:4}.b-esc{order:5}.b-todas{order:6}.b-nov{order:7}.b-ferr{order:8}.b-dest{order:9}
+.b-pop{order:3}.b-ferr{order:4}.b-cat{order:5}.b-esc{order:6}.b-todas{order:7}.b-nov{order:8}.b-dest{order:9}
 .sec{display:flex;justify-content:space-between;align-items:center}.sec a{color:#a78bfa;font-weight:700;font-size:14px}
 .b-pop .lista{grid-template-columns:repeat(5,1fr)}
 .b-pop .card{padding:12px}.b-pop .card .tags,.b-pop .card .go{display:none}.b-pop .card p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}
