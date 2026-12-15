@@ -152,7 +152,7 @@ def head(titulo, desc, caminho, extra=""):
 <div class="lbox"><div style="font-size:26px">📲</div><b>Leve no celular</b><p>Instale o app grátis e receba as IAs novas toda semana.</p><button class="inst" type="button" data-inst>Instalar o app</button></div></aside>
 <script>(function(){{var p=location.pathname,m=null;document.querySelectorAll('.lado nav a').forEach(function(a){{a.getAttribute('data-l').split(' ').forEach(function(l){{if(l==='/'?p==='/':p.indexOf(l)===0)m=a}})}});if(m)m.className='on'}})();</script>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
-<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/ferramentas/">🧰 Ferramentas</a><a class="esc" href="/guias/">Guias</a><a class="nv" id="nv" href="/novidades/" aria-label="Novidades">🆕<span class="tx"> Novidades</span><i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
+<nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/ferramentas/">🧰 Ferramentas</a><a class="esc" href="/guias/">Guias</a><a class="nv" id="nv" href="/novidades/" aria-label="Novidades">🆕<span class="tx"> Novidades</span><i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav><form class="hbusca" action="/" role="search"><span>🔎</span><input name="q" type="search" placeholder="Buscar IAs, ferramentas ou categorias…" autocomplete="off" aria-label="Buscar"></form></div></header>
 """
 
 
@@ -235,7 +235,7 @@ grade = "".join(f'<a class="mini" href="/categoria/{c[0]}/"><div class="e">{c[2]
 ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["nome"], "url": DOM + "/", "inLanguage": "pt-BR"}
 index = head("IA Grátis BR — as melhores inteligências artificiais grátis em português", SITE["descricao"], "/",
              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>') + f"""
-<main class="wrap">
+<main class="wrap home">
 <section class="hero">
 <img class="robo" src="/icone-512.png" alt="" width="150" height="150">
 <span class="pill">✨ Atualizado toda segunda às 10h · {data_br(ULT['data'])}</span>
@@ -244,26 +244,28 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <label class="busca">🔎<input id="q" type="search" placeholder="O que você quer fazer? Ex: tirar fundo da foto" autocomplete="off"></label>
 <div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span></div>
 <div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div><div class="pc"><b>Toda segunda</b>novidades às 10h da manhã</div></div>
+<a class="hcta" href="#todas">Ver todas as IAs →</a>
 </section>
-{bloco_escolha()}
-{INSTBOX}
-<div class="sec"><h2>🧰 Ferramentas grátis</h2></div>
+<div class="pcstats"><div><span>🤖</span><b>{len(IAS)} IAs grátis</b>com tutorial em português</div><div><span>📂</span><b>{len(CATS)} categorias</b>do chat ao vídeo</div><div><span>⚡</span><b>100% grátis</b>sem pagar nada</div><div><span>❤️</span><b>Toda segunda</b>novidades às 10h da manhã</div></div>
+<div class="blk b-esc">{bloco_escolha()}
+{INSTBOX}</div>
+<div class="blk b-ferr"><div class="sec"><h2>🧰 Ferramentas grátis</h2></div>
 <div class="ferr"><a href="/ingles/"><div class="e">🇺🇸</div><b>Inglês todo dia</b><p>5 frases por dia com áudio e quiz.</p></a><a href="/digitacao/"><div class="e">⌨️</div><b>Curso de digitação</b><p>Lições e teste de velocidade.</p></a><a href="/tradutor/"><div class="e">🌎</div><b>Tradutor rápido</b><p>Português, inglês, espanhol e mais.</p></a><a href="/prompts/"><div class="e">✨</div><b>Gerador de prompts</b><p>Monte o pedido perfeito para qualquer IA.</p></a></div>
-<p style="margin-top:8px"><a href="/ferramentas/" style="color:#a78bfa;font-weight:800">Ver todas as ferramentas →</a></p>
-<div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
-<div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div>
-<div class="sec"><h2>⭐ IA da semana</h2></div>
-<a class="destaque" href="/ia/{destaque['slug']}/"><div class="tag">ESCOLHA DA SEMANA</div><h3>{e(destaque['nome'])}: {e(destaque['resumo'].rstrip('.'))}</h3><p>{e(destaque['sobre'][:150].rsplit(' ',1)[0])}…</p><span class="bt">Ver tutorial →</span><div class="big">{CAT[destaque["cat"]][2]}</div></a>
-<div class="sec"><h2>🔥 Mais populares</h2></div>
+<p style="margin-top:8px"><a href="/ferramentas/" style="color:#a78bfa;font-weight:800">Ver todas as ferramentas →</a></p></div>
+<div class="blk b-nov"><div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
+<div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div></div>
+<div class="blk b-dest"><div class="sec"><h2>⭐ IA da semana</h2></div>
+<a class="destaque" href="/ia/{destaque['slug']}/"><div class="tag">ESCOLHA DA SEMANA</div><h3>{e(destaque['nome'])}: {e(destaque['resumo'].rstrip('.'))}</h3><p>{e(destaque['sobre'][:150].rsplit(' ',1)[0])}…</p><span class="bt">Ver tutorial →</span><div class="big">{CAT[destaque["cat"]][2]}</div></a></div>
+<div class="blk b-pop"><div class="sec"><h2>🔥 Mais populares</h2><a href="#todas">Ver todas →</a></div>
 <div class="lista">{''.join(card(i) for i in pops[:10])}</div>
-{AD.format('home-1')}
-<div class="sec" id="categorias"><h2>Explore por categoria</h2></div>
-<div class="grade">{grade}</div>
-<div class="sec" id="todas"><h2>Todas as IAs grátis</h2></div>
+{AD.format('home-1')}</div>
+<div class="blk b-cat"><div class="sec" id="categorias"><h2>Explore por categoria</h2></div>
+<div class="grade">{grade}</div></div>
+<div class="blk b-todas"><div class="sec" id="todas"><h2>Todas as IAs grátis</h2></div>
 <div class="cats" id="filtros">{chips}</div>
 <div class="lista" id="lista" style="margin-top:10px">{''.join(card(i) for i in sorted(IAS, key=lambda x: ['alto','medio','baixo'].index(x['uso'])))}</div>
 <p class="vazio" id="vazio">Nenhuma IA encontrada. Tente outra palavra 😉</p>
-{AD.format('home-2')}
+{AD.format('home-2')}</div>
 </main>
 <script>
 (function(){{
@@ -271,6 +273,7 @@ var q=document.getElementById('q'),cards=[].slice.call(document.querySelectorAll
 var sem=function(s){{return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()}};
 function filtra(){{var t=sem(q.value.trim()),n=0;cards.forEach(function(c){{var ok=(f==='todas'||c.dataset.cat===f)&&(!t||t.split(/\\s+/).every(function(p){{return sem(c.dataset.busca).indexOf(p)>-1}}));c.style.display=ok?'':'none';if(ok)n++}});vazio.style.display=n?'none':'block'}}
 q.addEventListener('input',function(){{if(q.value&&location.hash!=='#todas'){{document.getElementById('todas').scrollIntoView({{behavior:'smooth'}})}}filtra()}});
+(function(){{var hq=document.querySelector('.hbusca input'),hf=document.querySelector('.hbusca');if(hf)hf.onsubmit=function(ev){{ev.preventDefault()}};if(hq)hq.addEventListener('input',function(){{q.value=hq.value;q.dispatchEvent(new Event('input'))}});var u=new URLSearchParams(location.search).get('q');if(u){{q.value=u;if(hq)hq.value=u;filtra();setTimeout(function(){{document.getElementById('todas').scrollIntoView()}},50)}}}})();
 document.querySelectorAll('#filtros .cat').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('#filtros .cat').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');f=b.dataset.f;filtra()}}}});
 document.querySelectorAll('#escolha .op').forEach(function(b){{b.onclick=function(){{var on=b.classList.contains('on');document.querySelectorAll('#escolha .op').forEach(function(x){{x.classList.remove('on')}});document.querySelectorAll('#escolha .res').forEach(function(x){{x.classList.remove('on')}});if(on)return;b.classList.add('on');var r=document.getElementById('r-'+b.dataset.op);r.classList.add('on');r.scrollIntoView({{behavior:'smooth',block:'nearest'}});try{{gtag('event','escolha_opcao',{{opcao:b.dataset.op}})}}catch(x){{}}}}}});
 document.querySelectorAll('#escolha [data-abrir]').forEach(function(a){{a.addEventListener('click',function(){{try{{gtag('event','abrir_ia',{{ia:a.dataset.abrir,origem:'escolha'}})}}catch(x){{}}}})}});
