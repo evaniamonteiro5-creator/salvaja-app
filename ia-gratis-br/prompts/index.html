@@ -40,8 +40,57 @@
 </main><script>
 (function(){
 var d=document,T={
-imagem:{n:'🎨 Imagem',f:[['o','O que você quer na imagem?','text','Ex: um gato astronauta tomando café na lua'],['e','Estilo','sel',['foto realista','desenho animado','3D fofo','anime','aquarela','pixel art','logotipo simples']],['l','Luz e clima','sel',['luz natural do dia','pôr do sol','noite com luzes neon','estúdio com fundo liso','dia nublado e calmo']],['fm','Formato','sel',['vertical (story / Reels)','quadrado (post)','horizontal (YouTube)']],['x','Detalhe extra (opcional)','text','Ex: cores vivas, fundo desfocado']],
- g:function(v){return 'Crie uma imagem no estilo '+v.e+' de: '+v.o+'. Iluminação: '+v.l+'. Formato '+v.fm+'. '+(v.x?v.x+'. ':'')+'Alta qualidade, muitos detalhes, composição bonita e sem textos escritos na imagem.'}},
+imagem:{n:'🎨 Imagem',f:[
+ ['o','O que você quer na imagem?','text','Ex: uma mulher sorrindo com fones de ouvido, num quarto gamer'],
+ ['uso','Para onde é a imagem?','sel',['Livre (eu escolho o formato)','Foto de perfil (Instagram, WhatsApp, TikTok)','Post do Instagram / Facebook','Story, Reels, TikTok ou Shorts','Capa (thumbnail) do YouTube','Capa do Facebook / banner','Papel de parede do celular','Papel de parede do computador','Logotipo','Figurinha (sticker)']],
+ ['fm','Formato (tamanho)','sel',['Automático (pelo uso)','1:1 quadrado','4:5 vertical (post)','9:16 vertical (tela cheia)','16:9 horizontal (YouTube / PC)','3:2 horizontal (foto)','21:9 cinema (bem largo)']],
+ ['e','Estilo','sel',['Foto ultrarrealista','Retrato profissional de estúdio','3D estilo animação (tipo filme infantil)','3D realista (render de alta qualidade)','2D desenho animado (cartoon)','Anime / mangá','Ilustração digital colorida','Caricatura divertida','Aquarela','Pintura a óleo','Desenho a lápis','Pixel art (estilo videogame antigo)','Cyberpunk neon futurista','Fantasia épica','Minimalista (flat, poucas cores)','Vetorial (para logotipo)']],
+ ['c','Enquadramento / câmera','sel',['Automático','Close no rosto','Meio corpo','Corpo inteiro','Plano aberto (paisagem)','Vista de cima','De baixo para cima (heroico)','Macro (bem de perto, detalhes)']],
+ ['l','Iluminação','sel',['Luz natural suave','Hora dourada (pôr do sol)','Estúdio profissional','Neon colorido','Cinematográfica e dramática','Noite com luar','Contraluz (silhueta brilhante)']],
+ ['cor','Cores','sel',['Cores vivas e alegres','Tons pastel','Tons quentes (laranja, vermelho, dourado)','Tons frios (azul, verde, roxo)','Roxo e azul neon','Preto e branco','Cores naturais']],
+ ['hum','Clima da imagem','sel',['Alegre','Divertido','Aconchegante','Épico','Misterioso','Romântico','Elegante','Assustador']],
+ ['tx','Texto escrito na imagem (opcional)','text','Ex: PROMOÇÃO DE NATAL — deixe vazio se não quiser texto'],
+ ['x','Mais detalhes (opcional)','area','Ex: roupa azul, cabelo cacheado, gato no colo, fundo com plantas'],
+ ['ev','O que evitar (opcional)','text','Ex: pessoas no fundo, cores escuras'],
+ ['idi','Idioma do prompt','sel',['Português','Inglês (melhor para Midjourney, Leonardo e SeaArt)']]],
+ g:function(v){
+  var U={'Foto de perfil (Instagram, WhatsApp, TikTok)':['1:1','assunto centralizado ocupando o meio da imagem, fundo simples e limpo, funciona bem recortado em círculo','subject centered in the middle, simple clean background, works well cropped as a circle'],
+   'Post do Instagram / Facebook':['4:5','composição chamativa que prende a atenção no feed','eye-catching composition that stops the scroll'],
+   'Story, Reels, TikTok ou Shorts':['9:16','assunto principal no centro, sem nada importante nas bordas de cima e de baixo (onde ficam os botões do app)','main subject in the center, nothing important near the top and bottom edges'],
+   'Capa (thumbnail) do YouTube':['16:9','alto contraste, cores fortes, expressão marcante, deixe um lado com espaço livre para colocar o título','high contrast, bold colors, strong expression, leave empty space on one side for a title'],
+   'Capa do Facebook / banner':['16:9','composição larga com o assunto principal no centro e espaço nas laterais','wide composition, main subject centered, breathing room on the sides'],
+   'Papel de parede do celular':['9:16','visual bonito e limpo, sem poluição na área dos ícones','beautiful clean look, uncluttered where the app icons go'],
+   'Papel de parede do computador':['16:9','paisagem ampla e detalhada, bonita em tela grande','wide detailed scene that looks great on a big screen'],
+   'Logotipo':['1:1','logotipo simples, memorável e legível em tamanho pequeno, poucas cores, fundo branco liso, sem efeitos complicados','simple memorable logo, readable at small size, few colors, plain white background, no complex effects'],
+   'Figurinha (sticker)':['1:1','estilo figurinha com contorno branco grosso, fundo liso, expressão exagerada e divertida','sticker style with thick white outline, plain background, exaggerated fun expression']};
+  var u=U[v.uso]||null, en=v.idi.indexOf('Inglês')===0;
+  var ar=v.fm.indexOf('Automático')===0?(u?u[0]:'1:1'):v.fm.split(' ')[0];
+  var EST={'Foto ultrarrealista':'ultra-realistic photograph','Retrato profissional de estúdio':'professional studio portrait photo','3D estilo animação (tipo filme infantil)':'3D animated movie style, cute stylized characters','3D realista (render de alta qualidade)':'high-end photorealistic 3D render','2D desenho animado (cartoon)':'2D cartoon illustration','Anime / mangá':'anime style illustration','Ilustração digital colorida':'colorful digital illustration','Caricatura divertida':'fun caricature','Aquarela':'watercolor painting','Pintura a óleo':'oil painting','Desenho a lápis':'pencil sketch','Pixel art (estilo videogame antigo)':'pixel art, retro video game style','Cyberpunk neon futurista':'futuristic cyberpunk neon style','Fantasia épica':'epic fantasy art','Minimalista (flat, poucas cores)':'minimalist flat design','Vetorial (para logotipo)':'clean vector graphic'};
+  if(!en){
+   var p='Crie uma imagem no estilo '+v.e.toLowerCase()+' de: '+v.o+'.\n\n';
+   p+='🎯 Uso e formato: '+(u?v.uso.replace(/ \(.*?\)/,'').toLowerCase()+', ':'')+'proporção '+ar+'.'+(u?' '+u[1].charAt(0).toUpperCase()+u[1].slice(1)+'.':'')+'\n';
+   if(v.c.indexOf('Automático')!==0)p+='📸 Enquadramento: '+v.c.toLowerCase()+'.\n';
+   p+='💡 Iluminação: '+v.l.toLowerCase()+'.\n🎨 Cores: '+v.cor.toLowerCase()+'. Clima '+v.hum.toLowerCase()+'.\n';
+   p+='🧩 Composição: ponto de foco claro, equilíbrio visual, profundidade e fundo que combina com o tema.\n';
+   if(v.x)p+='➕ Detalhes: '+v.x+'.\n';
+   p+=v.tx?'🔤 Texto na imagem: escreva exatamente "'+v.tx+'", com letras grandes, nítidas e fáceis de ler, sem erros de ortografia.\n':'🔤 Sem nenhum texto, letra, logotipo ou marca d\'água na imagem.\n';
+   p+='✨ Qualidade: altíssima resolução, nitidez, texturas ricas, acabamento profissional.\n';
+   p+='🚫 Evite: rostos e mãos deformados, dedos a mais, partes borradas, distorções'+(v.ev?', '+v.ev:'')+'.';
+   if(ar!=='1:1')p+='\n\n(No Midjourney, acrescente no final: --ar '+ar+')';
+   return p}
+  var L={'Luz natural suave':'soft natural light','Hora dourada (pôr do sol)':'golden hour sunset light','Estúdio profissional':'professional studio lighting','Neon colorido':'colorful neon lighting','Cinematográfica e dramática':'dramatic cinematic lighting','Noite com luar':'moonlit night','Contraluz (silhueta brilhante)':'backlit, glowing rim light'};
+  var C={'Close no rosto':'close-up of the face','Meio corpo':'medium shot, waist up','Corpo inteiro':'full body shot','Plano aberto (paisagem)':'wide shot','Vista de cima':'top-down view','De baixo para cima (heroico)':'low angle heroic shot','Macro (bem de perto, detalhes)':'macro shot, extreme detail'};
+  var K={'Cores vivas e alegres':'vibrant cheerful colors','Tons pastel':'soft pastel palette','Tons quentes (laranja, vermelho, dourado)':'warm tones','Tons frios (azul, verde, roxo)':'cool tones','Roxo e azul neon':'purple and blue neon palette','Preto e branco':'black and white','Cores naturais':'natural colors'};
+  var H={'Alegre':'joyful','Divertido':'playful','Aconchegante':'cozy','Épico':'epic','Misterioso':'mysterious','Romântico':'romantic','Elegante':'elegant','Assustador':'eerie'};
+  var q=EST[v.e]+' of: '+v.o+' (description in Portuguese).\n';
+  if(u)q+='Purpose: '+u[2]+'.\n';
+  if(C[v.c])q+='Framing: '+C[v.c]+'.\n';
+  q+='Lighting: '+L[v.l]+'. Colors: '+K[v.cor]+'. Mood: '+H[v.hum]+'.\nClear focal point, balanced composition, depth, background that fits the theme.\n';
+  if(v.x)q+='Details: '+v.x+'.\n';
+  q+=v.tx?'Text in the image: exactly "'+v.tx+'", big, sharp and easy to read, correct spelling.\n':'No text, letters, logos or watermark.\n';
+  q+='Ultra high resolution, sharp focus, rich textures, professional finish.\nAvoid: deformed faces or hands, extra fingers, blur, distortion'+(v.ev?', '+v.ev:'')+'.\n--ar '+ar;
+  return q}},
+
 redes:{n:'📱 Redes sociais',f:[['t','O que você precisa?','sel',['3 opções de legenda para Instagram','roteiro de vídeo curto de 30 segundos','bio para o perfil','10 ideias de posts','resposta para um comentário']],['a','Assunto','text','Ex: minha loja de bolos caseiros'],['p','Público','text','Ex: mães de Fortaleza'],['tm','Tom','sel',['engraçado','profissional','inspirador','informal e próximo','vendedor']]],
  g:function(v){return 'Atue como especialista em redes sociais no Brasil. Crie '+v.t+' sobre: '+v.a+'. '+(v.p?'Público: '+v.p+'. ':'')+'Tom '+v.tm+', linguagem simples, com emojis na medida certa. '+(v.t.indexOf('roteiro')>-1?'Comece com um gancho forte nos 3 primeiros segundos e termine com uma chamada para seguir o perfil.':'Inclua 5 hashtags em português quando fizer sentido.')}},
 estudos:{n:'📚 Estudos',f:[['m','Matéria ou assunto','text','Ex: revolução francesa, frações, fotossíntese'],['nv','Nível','sel',['ensino fundamental','ensino médio / ENEM','faculdade','concurso público']],['q','O que você quer?','sel',['explicação simples com exemplo','resumo em tópicos para prova','10 questões com gabarito comentado','plano de estudos de 7 dias','mapa mental em texto','corrigir minha redação']],['tx','Seu texto (só se for corrigir redação)','area','Cole aqui sua redação']],
@@ -50,8 +99,34 @@ trabalho:{n:'💼 Trabalho',f:[['t','O que você precisa?','sel',['um currículo
  g:function(v){return 'Atue como especialista em RH no Brasil. Prepare '+v.t+' para a vaga de '+v.c+'. Minhas experiências: '+(v.ex||'[conte suas experiências]')+'. Use linguagem profissional e simples, destaque resultados e pontos fortes, sem inventar informações que eu não dei.'}},
 textos:{n:'✍️ Textos',f:[['t','Tipo de texto','sel',['mensagem de aniversário','pedido de desculpas','e-mail formal','texto para vender um produto','reclamação formal para empresa','mensagem de bom dia criativa']],['pa','Para quem?','text','Ex: minha mãe, meu chefe, cliente'],['de','Detalhes importantes','area','Ex: ela faz 60 anos e adora plantas'],['tm','Tom','sel',['carinhoso','engraçado','formal','direto ao ponto']],['tam','Tamanho','sel',['curto (até 5 linhas)','médio','longo']]],
  g:function(v){return 'Escreva '+v.t+' para '+(v.pa||'[pessoa]')+'. Detalhes: '+(v.de||'[detalhes]')+'. Tom '+v.tm+', tamanho '+v.tam+', em português do Brasil natural, sem parecer escrito por robô. Dê 2 opções diferentes.'}},
-video:{n:'🎬 Vídeo',f:[['t','O que você precisa?','sel',['roteiro de vídeo para YouTube','cena para gerar vídeo com IA (Kling, Dreamina, PixVerse)','ideias de vídeos virais']],['a','Tema','text','Ex: curiosidades sobre o espaço'],['du','Duração','sel',['até 15 segundos','30 segundos','1 minuto','5 a 8 minutos']]],
- g:function(v){if(v.t.indexOf('cena')>-1)return 'Vídeo cinematográfico de '+v.du+' mostrando: '+v.a+'. Câmera se movendo devagar, luz natural, movimentos suaves e realistas, alta qualidade, sem textos na tela.';return 'Crie '+v.t+' sobre "'+v.a+'" com duração de '+v.du+'. Comece com um gancho forte, divida em partes com o que aparece na tela e o que é falado, e termine com uma chamada para inscrever ou seguir. Linguagem do Brasil, animada e simples.'}}
+video:{n:'🎬 Vídeo',f:[
+ ['a','Tema ou cena','text','Ex: um gato astronauta flutuando dentro de uma nave'],
+ ['t','O que você precisa?','sel',['Cena para gerar vídeo com IA (Kling, Dreamina, Flow, PixVerse)','Roteiro completo para YouTube','Roteiro de vídeo curto (Reels, TikTok, Shorts)','10 ideias de vídeos virais sobre o tema']],
+ ['e','Estilo visual','sel',['Realista cinematográfico','Animação 3D fofa','Anime','Desenho 2D','Documentário','Vlog gravado no celular','Stop motion','Retrô anos 80']],
+ ['fm','Formato','sel',['9:16 vertical (Reels, TikTok, Shorts)','16:9 horizontal (YouTube)','1:1 quadrado']],
+ ['du','Duração','sel',['5 segundos','10 segundos','15 segundos','30 segundos','1 minuto','5 a 8 minutos']],
+ ['cam','Movimento da câmera','sel',['Aproximação lenta (zoom in)','Afastando devagar (zoom out)','Câmera acompanhando o personagem','Girando em volta (órbita)','Voo de drone por cima','Câmera na mão (mais real)','Câmera parada']],
+ ['l','Luz e clima','sel',['Luz natural do dia','Pôr do sol dourado','Noite com neon','Dramático e escuro','Alegre e colorido']],
+ ['rt','Ritmo','sel',['Calmo','Animado','Muito rápido (cortes rápidos)']],
+ ['tm','Tom da narração (para roteiros)','sel',['Animado e empolgante','Engraçado e debochado','Misterioso, com suspense','Calmo e explicativo']],
+ ['x','Mais detalhes (opcional)','area','Ex: o gato usa capacete laranja e a Terra aparece pela janela']],
+ g:function(v){
+  if(v.t.indexOf('Cena')===0){
+   var p='Vídeo '+v.e.toLowerCase()+', formato '+v.fm.split(' ')[0]+', duração de '+v.du+'.\n\n';
+   p+='🎬 Cena: '+v.a+(v.x?'. '+v.x:'')+'.\n';
+   p+='🎥 Câmera: '+v.cam.toLowerCase()+', movimento suave e contínuo, sem cortes bruscos.\n';
+   p+='💡 Luz e clima: '+v.l.toLowerCase()+'. Ritmo '+v.rt.toLowerCase()+'.\n';
+   p+='🧍 Movimento: ações naturais e realistas, física coerente, personagem com aparência igual do começo ao fim.\n';
+   p+='✨ Qualidade: alta definição, imagem nítida, cores ricas, sem tremer.\n';
+   p+='🚫 Evite: rostos ou mãos deformados, objetos que somem ou mudam de forma, textos e legendas na tela, marca d\'água.';
+   return p}
+  if(v.t.indexOf('ideias')>-1)return 'Atue como estrategista de conteúdo viral no Brasil. Me dê 10 ideias de vídeos sobre "'+v.a+'" no formato '+v.fm.split(' (')[0]+', com '+v.du+'. Para cada ideia: um título chamativo, o gancho dos 3 primeiros segundos, o que aparece na tela e por que tende a viralizar. Tom '+v.tm.toLowerCase()+'.'+(v.x?' Detalhes: '+v.x+'.':'');
+  var p2='Atue como roteirista profissional de '+(v.t.indexOf('curto')>-1?'vídeos curtos virais (Reels, TikTok e Shorts)':'YouTube')+' no Brasil.\n\n';
+  p2+='📌 Tema: '+v.a+(v.x?'. '+v.x:'')+'.\n⏱️ Duração: '+v.du+'. Formato '+v.fm.split(' (')[0]+'. Estilo visual: '+v.e.toLowerCase()+'.\n🎙️ Tom da narração: '+v.tm.toLowerCase()+'. Ritmo '+v.rt.toLowerCase()+'.\n\n';
+  p2+='Monte o roteiro assim:\n1. GANCHO (primeiros 3 segundos): uma frase forte que faça a pessoa parar de rolar.\n2. DESENVOLVIMENTO: dividido em cenas numeradas, cada uma com o tempo, o que aparece na tela e o texto falado.\n3. VIRADA ou curiosidade surpreendente no meio, para segurar a atenção.\n4. FINAL com chamada para ação (seguir, comentar ou inscrever).\n\n';
+  p2+='Depois do roteiro, sugira: 3 títulos chamativos, a legenda do post e 5 hashtags em português. Linguagem simples e natural do Brasil, frases curtas, sem parecer robô.';
+  return p2}}
+
 };
 var tabs=d.getElementById('tabs'),form=d.getElementById('campos'),out=d.getElementById('saida'),er=d.getElementById('erro'),cur='imagem';
 function el(t,a){var x=d.createElement(t);for(var k in a)x[k]=a[k];return x}
