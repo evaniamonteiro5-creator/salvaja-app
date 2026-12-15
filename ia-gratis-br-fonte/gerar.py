@@ -238,12 +238,12 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <main class="wrap">
 <section class="hero">
 <img class="robo" src="/icone-512.png" alt="" width="150" height="150">
-<span class="pill">✨ Atualizado toda semana · {data_br(ULT['data'])}</span>
+<span class="pill">✨ Atualizado toda segunda às 10h · {data_br(ULT['data'])}</span>
 <h1>Encontre a <span class="grad">IA grátis</span> perfeita pra você</h1>
 <p class="sub">{len(IAS)} inteligências artificiais gratuitas, organizadas por categoria, com tutorial passo a passo em português.</p>
 <label class="busca">🔎<input id="q" type="search" placeholder="O que você quer fazer? Ex: tirar fundo da foto" autocomplete="off"></label>
 <div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span></div>
-<div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div><div class="pc"><b>Toda semana</b>IAs novas</div></div>
+<div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div><div class="pc"><b>Toda segunda</b>novidades às 10h da manhã</div></div>
 </section>
 {bloco_escolha()}
 {INSTBOX}
