@@ -291,7 +291,30 @@ for slug, nome, emo, intro in CATS:
     escreve(f"/categoria/{slug}/", pg)
 
 # ---------------- páginas das IAs ----------------
+try:
+    exec(open(os.path.join(os.path.dirname(__file__),'conteudo_extra.py'),encoding='utf-8').read())
+except FileNotFoundError:
+    EXTRA = {}
+_POR_SLUG = {i["slug"]: i for i in IAS}
+def bloco_extra(ia):
+    x = EXTRA.get(ia["slug"])
+    if not x: return "", ""
+    nome = e(ia["nome"])
+    h = ""
+    if x.get("para"):
+        h += f'<div class="box"><h2>👥 Para quem o {nome} é melhor</h2><ul>' + "".join(f"<li>{e(p)}</li>" for p in x["para"]) + "</ul></div>"
+    if x.get("faq"):
+        h += f'<div class="box"><h2>❓ Perguntas frequentes sobre o {nome}</h2>' + "".join(f'<h3 style="font-size:16px;margin:14px 0 4px">{e(q)}</h3><p>{e(a)}</p>' for q, a in x["faq"]) + "</div>"
+    comp = [(_POR_SLUG[s], t) for s, t in x.get("comp", []) if s in _POR_SLUG]
+    if comp:
+        h += f'<div class="box"><h2>⚖️ {nome} ou outra IA?</h2><ul>' + "".join(f'<li><a href="/ia/{o["slug"]}/" style="color:#a78bfa;font-weight:700">{e(o["nome"])}</a>: {e(t)}.</li>' for o, t in comp) + "</ul></div>"
+    ld = ""
+    if x.get("faq"):
+        ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in x["faq"]]}, ensure_ascii=False) + "</script>"
+    return h, ld
+
 for ia in IAS:
+    _extra_html, _extra_ld = bloco_extra(ia)
     c = CAT[ia["cat"]]
     relacionadas = [i for i in IAS if i["cat"] == ia["cat"] and i["slug"] != ia["slug"]][:4]
     if len(relacionadas) < 2:
@@ -301,7 +324,7 @@ for ia in IAS:
           "applicationCategory": c[1], "operatingSystem": "Web, Android", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}
     passos = "".join(f"<li>{e(p)}</li>" for p in ia["passos"])
     pg = head(f"{ia['nome']} grátis: como usar, o que é grátis e dicas — IA Grátis BR", desc, f"/ia/{ia['slug']}/",
-              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>') + f"""
+              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' + _extra_ld) + f"""
 <main class="wrap">
 <div class="migalha"><a href="/">Início</a> › <a href="/categoria/{c[0]}/">{e(c[1])}</a> › {e(ia['nome'])}</div>
 <div class="ficha"><div class="ic" style="background:{ia['cor']}">{ia['nome'][0].upper()}</div><div><h1>{e(ia['nome'])}</h1><div class="tags">{uso_tag(ia)}<span class="t c">{c[2]} {e(c[1])}</span></div></div></div>
@@ -312,6 +335,7 @@ for ia in IAS:
 {AD.format('ia-1')}
 <div class="box"><h2>📲 Como usar, passo a passo</h2><ol>{passos}</ol></div>
 <div class="box dica"><h2>💡 Dica</h2><p>{e(ia['dica'])}</p></div>
+{_extra_html}
 {'<p class="aviso">🤝 <b>Link de parceiro:</b> se você assinar um plano pago pelo botão acima, o IA Grátis BR recebe uma pequena comissão, sem nenhum custo extra pra você. O plano grátis continua grátis.</p>' if ia['slug'] in PARCEIROS else ''}
 {INSTBOX}
 <p class="aviso">As condições do plano grátis podem mudar a qualquer momento. Confira sempre no site oficial: <a href="{ia['url']}" target="_blank" rel="noopener nofollow" style="color:#a78bfa">{e(ia['url'].replace('https://',''))}</a></p>

@@ -3,6 +3,7 @@
 import json as _json
 
 EXTRA_CSS += r"""
+.box ul{padding-left:22px;margin:6px 0}.box ul li{margin:5px 0}
 .streak{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.streak div{flex:1;min-width:92px;padding:12px;border-radius:14px;background:#121221;border:1px solid #23233a;text-align:center}.streak b{display:block;font-size:22px}.streak span{font-size:12.5px;color:#b9b9cf}.streak b span{font-size:inherit;color:inherit}
 .fr{padding:14px;border-radius:16px;background:#121221;border:1px solid #23233a;margin:10px 0}.fr .en{font-size:18px;font-weight:800}.fr .pt{color:#b9b9cf;font-size:14.5px;margin-top:4px}.fr .pt.esc{filter:blur(6px);cursor:pointer}.fr .fcat{font-size:11.5px;color:#67e8f9;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
 .fr .bts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.fr .bts button,.qz button{font:inherit;font-size:14px;font-weight:800;padding:9px 13px;border-radius:11px;border:0;background:#1d1d33;color:#fff;cursor:pointer}
