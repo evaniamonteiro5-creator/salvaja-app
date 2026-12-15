@@ -310,6 +310,7 @@ FERRAMENTAS = [
  ("/digitacao/", "⌨️", "Curso de digitação", "8 lições e teste de velocidade com recorde."),
  ("/tradutor/", "🌎", "Tradutor rápido", "Português, inglês, espanhol e mais 5 idiomas."),
  ("/prompts/", "✨", "Gerador de prompts", "Monte o pedido perfeito para qualquer IA."),
+ ("/calculadoras/", "🧮", "Calculadoras", "Porcentagem, regra de três, média e dias entre datas."),
  ("/guias/", "📖", "Guias passo a passo", "Currículo, estudos, imagens e redes sociais."),
  ("/#todas", "🤖", f"{len(IAS)} IAs grátis", "Todas organizadas por categoria."),
 ]
@@ -393,7 +394,7 @@ main.home{display:flex;flex-direction:column}
 .grade{grid-template-columns:repeat(5,1fr)!important}
 .mini{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;align-items:center;padding:12px 14px}.mini .e{grid-row:1/span 2;font-size:24px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#1c1c33}.mini b{margin:0}.mini::after{content:"›";grid-column:3;grid-row:1/span 2;color:#8a8aa3;font-size:22px}
 .b-todas .lista{grid-template-columns:repeat(3,1fr)}.b-todas .t.c{display:none}
-.ferr{grid-template-columns:repeat(4,1fr)!important}
+.ferr{grid-template-columns:repeat(3,1fr)!important}
 .nov{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.nov .ni{margin:0}
 .lista{grid-template-columns:repeat(3,1fr)}
 }

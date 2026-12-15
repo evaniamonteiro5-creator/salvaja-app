@@ -148,7 +148,7 @@ def head(titulo, desc, caminho, extra=""):
 {extra}
 </head><body>
 <aside class="lado" aria-label="Menu lateral"><a class="llogo" href="/"><img src="/icone-192.png" alt="" width="40" height="40"><span><b>IA Grátis <i>BR</i></b><small>IA grátis ao seu alcance</small></span></a>
-<nav><a href="/" data-l="/">🏠 Início</a><a href="/#categorias" data-l="/categoria/">📂 Categorias</a><a href="/#todas" data-l="/ia/">🤖 Todas as IAs</a><a href="/ferramentas/" data-l="/ferramentas/ /ingles/ /digitacao/ /tradutor/ /prompts/">🧰 Ferramentas</a><a href="/guias/" data-l="/guias/">📖 Guias</a><a href="/novidades/" data-l="/novidades/">🆕 Novidades</a><a href="/sobre/" data-l="/sobre/">ℹ️ Sobre o site</a><a href="/contato/" data-l="/contato/">✉️ Contato</a></nav>
+<nav><a href="/" data-l="/">🏠 Início</a><a href="/#categorias" data-l="/categoria/">📂 Categorias</a><a href="/#todas" data-l="/ia/">🤖 Todas as IAs</a><a href="/ferramentas/" data-l="/ferramentas/ /ingles/ /digitacao/ /tradutor/ /prompts/ /calculadoras/">🧰 Ferramentas</a><a href="/guias/" data-l="/guias/">📖 Guias</a><a href="/novidades/" data-l="/novidades/">🆕 Novidades</a><a href="/sobre/" data-l="/sobre/">ℹ️ Sobre o site</a></nav>
 <div class="lbox"><div style="font-size:26px">📲</div><b>Leve no celular</b><p>Instale o app grátis e receba as IAs novas toda semana.</p><button class="inst" type="button" data-inst>Instalar o app</button></div></aside>
 <script>(function(){{var p=location.pathname,m=null;document.querySelectorAll('.lado nav a').forEach(function(a){{a.getAttribute('data-l').split(' ').forEach(function(l){{if(l==='/'?p==='/':p.indexOf(l)===0)m=a}})}});if(m)m.className='on'}})();</script>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
@@ -161,7 +161,7 @@ def rodape():
     cats = " · ".join(f'<a href="/categoria/{c[0]}/">{e(c[1])}</a>' for c in CATS)
     return f"""<footer><div class="wrap"><div class="logo">IA Grátis <span class="grad">BR</span></div>
 {SITE['descricao']}<br>{cats}<br>
-{APOIO_LINK}<a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/contato/">Contato</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
+{APOIO_LINK}<a href="/novidades/">Novidades</a> · <a href="/sobre/">Sobre</a> · <a href="/privacidade/">Política de privacidade</a> · <a href="/termos/">Termos de uso</a><br>
 <span style="font-size:12px">Não somos ligados às empresas citadas. Os planos grátis mudam com frequência — confira sempre no site oficial. Atualizado toda semana — última atualização em {data_br(ULT['data'])}.</span>
 </div></footer>
 <div class="modal" id="mInst"><div class="mc"><h3>📲 Instalar o IA Grátis BR</h3><ol id="mPassos"></ol><button class="btn" type="button" id="mFecha">Entendi</button></div></div>
@@ -250,7 +250,7 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
 <div class="blk b-esc">{bloco_escolha()}
 {INSTBOX}</div>
 <div class="blk b-ferr"><div class="sec"><h2>🧰 Ferramentas grátis</h2></div>
-<div class="ferr"><a href="/ingles/"><div class="e">🇺🇸</div><b>Inglês todo dia</b><p>5 frases por dia com áudio e quiz.</p></a><a href="/digitacao/"><div class="e">⌨️</div><b>Curso de digitação</b><p>Lições e teste de velocidade.</p></a><a href="/tradutor/"><div class="e">🌎</div><b>Tradutor rápido</b><p>Português, inglês, espanhol e mais.</p></a><a href="/prompts/"><div class="e">✨</div><b>Gerador de prompts</b><p>Monte o pedido perfeito para qualquer IA.</p></a></div>
+<div class="ferr"><a href="/ingles/"><div class="e">🇺🇸</div><b>Inglês todo dia</b><p>5 frases por dia com áudio e quiz.</p></a><a href="/digitacao/"><div class="e">⌨️</div><b>Curso de digitação</b><p>Lições e teste de velocidade.</p></a><a href="/tradutor/"><div class="e">🌎</div><b>Tradutor rápido</b><p>Português, inglês, espanhol e mais.</p></a><a href="/prompts/"><div class="e">✨</div><b>Gerador de prompts</b><p>Monte o pedido perfeito para qualquer IA.</p></a><a href="/calculadoras/"><div class="e">🧮</div><b>Calculadoras</b><p>Porcentagem, regra de três e média.</p></a><a href="/guias/"><div class="e">📖</div><b>Guias passo a passo</b><p>Currículo, estudos, imagens e mais.</p></a></div>
 <p style="margin-top:8px"><a href="/ferramentas/" style="color:#a78bfa;font-weight:800">Ver todas as ferramentas →</a></p></div>
 <div class="blk b-nov"><div class="sec"><h2>🆕 Novidades da semana</h2><a href="/novidades/">Ver tudo →</a></div>
 <div class="nov">{''.join(novidade(it) for it in ULT['itens'][:3])}</div></div>
@@ -375,10 +375,10 @@ pagina("/sobre/", "Sobre", "Conheça o IA Grátis BR, o guia brasileiro de intel
 <h2>Como escolhemos as IAs</h2>
 <ul><li>Precisa ter uma versão gratuita de verdade (plano grátis, créditos que renovam ou uso livre).</li><li>Precisa funcionar no Brasil e, de preferência, entender português.</li><li>Precisa ser útil no dia a dia: estudos, trabalho, redes sociais ou diversão.</li></ul>
 <h2>Independência</h2>
-<p>Não somos ligados às empresas citadas. O site é mantido com anúncios, o que permite que todo o conteúdo continue gratuito para você. Os planos grátis mudam com frequência; por isso sempre indicamos o site oficial de cada ferramenta.</p>
-<p>Encontrou alguma informação desatualizada ou quer sugerir uma IA? <a href="/contato/" style="color:#a78bfa">Fale com a gente</a>.</p>""")
+<p>Não somos ligados às empresas citadas. O site é mantido com anúncios, o que permite que todo o conteúdo continue gratuito para você. Os planos grátis mudam com frequência; por isso sempre indicamos o site oficial de cada ferramenta.</p>""")
 
-pagina("/contato/", "Contato", "Fale com o IA Grátis BR: sugestões de IAs, correções e parcerias.", """
+CONTATO_ATIVO = False  # ligar depois que o AdSense aprovar (precisa de um e-mail)
+if CONTATO_ATIVO: pagina("/contato/", "Contato", "Fale com o IA Grátis BR: sugestões de IAs, correções e parcerias.", """
 <h1>Contato</h1>
 <p>Quer sugerir uma IA grátis, avisar sobre uma informação desatualizada ou falar sobre parcerias? Mande sua mensagem:</p>
 <form name="contato" method="POST" data-netlify="true" netlify-honeypot="campo-extra" action="/obrigado/">
@@ -389,14 +389,14 @@ pagina("/contato/", "Contato", "Fale com o IA Grátis BR: sugestões de IAs, cor
 <button class="btn" type="submit" style="border:0;cursor:pointer">Enviar mensagem</button>
 </form>""")
 
-pagina("/obrigado/", "Mensagem enviada", "Obrigado pelo contato.", '<h1>Mensagem enviada! 💜</h1><p>Obrigado pelo contato. Vamos ler com carinho.</p><p><a class="btn" href="/">Voltar ao início</a></p>')
+if CONTATO_ATIVO: pagina("/obrigado/", "Mensagem enviada", "Obrigado pelo contato.", '<h1>Mensagem enviada! 💜</h1><p>Obrigado pelo contato. Vamos ler com carinho.</p><p><a class="btn" href="/">Voltar ao início</a></p>')
 
 pagina("/privacidade/", "Política de privacidade", "Política de privacidade do IA Grátis BR, cookies e anúncios.", f"""
 <h1>Política de privacidade</h1>
 <p>Última atualização: {SITE['atualizado']}.</p>
 <p>Esta política explica como o <b>IA Grátis BR</b> ({DOM.replace('https://','')}) trata as informações de quem visita o site, de acordo com a Lei Geral de Proteção de Dados (LGPD).</p>
 <h2>Informações que coletamos</h2>
-<p>Não pedimos cadastro. Se você usar o formulário de contato, recebemos o nome, o e-mail e a mensagem que você enviar, usados apenas para responder. Nossos servidores podem registrar dados técnicos básicos (como endereço IP e tipo de navegador) para segurança e estatísticas.</p>
+<p>Não pedimos cadastro nem coletamos nome ou e-mail. Nossos servidores podem registrar dados técnicos básicos (como endereço IP e tipo de navegador) para segurança e estatísticas.</p>
 <h2>Cookies e anúncios</h2>
 <p>Usamos o Google AdSense para exibir anúncios. O Google e seus parceiros usam cookies para mostrar anúncios com base nas suas visitas a este e a outros sites. O uso do cookie de publicidade permite ao Google e aos parceiros veicular anúncios com base nas suas visitas a este site e/ou a outros sites na Internet.</p>
 <p>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com" target="_blank" rel="noopener" style="color:#a78bfa">Configurações de anúncios do Google</a>. Saiba mais sobre como o Google usa dados em <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener" style="color:#a78bfa">policies.google.com/technologies/partner-sites</a>.</p>
@@ -405,7 +405,7 @@ pagina("/privacidade/", "Política de privacidade", "Política de privacidade do
 <h2>Links para outros sites</h2>
 <p>Indicamos sites de terceiros (as IAs). Ao acessá-los, valem as políticas de privacidade de cada um.</p>
 <h2>Seus direitos</h2>
-<p>Você pode pedir acesso, correção ou exclusão dos seus dados enviados pelo formulário a qualquer momento pela página de <a href="/contato/" style="color:#a78bfa">contato</a>.</p>""")
+<p>Como não pedimos cadastro nem guardamos dados pessoais seus, não mantemos informações que identifiquem você. Para os dados usados pelo Google em anúncios e estatísticas, você pode gerenciar suas escolhas nas configurações de anúncios e na conta Google.</p>""")
 
 pagina("/termos/", "Termos de uso", "Termos de uso do IA Grátis BR.", """
 <h1>Termos de uso</h1>
@@ -416,6 +416,7 @@ pagina("/termos/", "Termos de uso", "Termos de uso do IA Grátis BR.", """
 escreve("/404.html", head("Página não encontrada — IA Grátis BR", "Página não encontrada.", "/404") + '<main class="wrap texto"><h1>Ops! Página não encontrada 😅</h1><p>Mas tem muita IA grátis esperando por você.</p><p><a class="btn" href="/">Ver todas as IAs</a></p></main>' + rodape())
 
 exec(open(os.path.join(os.path.dirname(__file__),'extras.py'),encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(__file__),'calculadoras.py'),encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(__file__),'ferramentas.py'),encoding='utf-8').read())
 # ---------------- arquivos extras ----------------
 with open(os.path.join(OUT, "estilo.css"), "w") as f: f.write(CSS + EXTRA_CSS)
@@ -432,7 +433,7 @@ self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(func
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 e.respondWith(fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r).then(function(m){return m||caches.match('/')})}))});
 """)
-urls = ["/", "/novidades/", "/sobre/", "/contato/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS] + EXTRA_URLS
+urls = ["/", "/novidades/", "/sobre/", "/privacidade/", "/termos/"] + [f"/categoria/{c[0]}/" for c in CATS] + [f"/ia/{i['slug']}/" for i in IAS] + EXTRA_URLS
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{DOM}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
 with open(os.path.join(OUT, "ads.txt"), "w") as f:
