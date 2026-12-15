@@ -147,6 +147,10 @@ def head(titulo, desc, caminho, extra=""):
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4284149598671594" crossorigin="anonymous"></script>
 {extra}
 </head><body>
+<aside class="lado" aria-label="Menu lateral"><a class="llogo" href="/"><img src="/icone-192.png" alt="" width="40" height="40"><span><b>IA Grátis <i>BR</i></b><small>IA grátis ao seu alcance</small></span></a>
+<nav><a href="/" data-l="/">🏠 Início</a><a href="/#categorias" data-l="/categoria/">📂 Categorias</a><a href="/#todas" data-l="/ia/">🤖 Todas as IAs</a><a href="/ferramentas/" data-l="/ferramentas/ /ingles/ /digitacao/ /tradutor/ /prompts/">🧰 Ferramentas</a><a href="/guias/" data-l="/guias/">📖 Guias</a><a href="/novidades/" data-l="/novidades/">🆕 Novidades</a><a href="/sobre/" data-l="/sobre/">ℹ️ Sobre o site</a><a href="/contato/" data-l="/contato/">✉️ Contato</a></nav>
+<div class="lbox"><div style="font-size:26px">📲</div><b>Leve no celular</b><p>Instale o app grátis e receba as IAs novas toda semana.</p><button class="inst" type="button" data-inst>Instalar o app</button></div></aside>
+<script>(function(){{var p=location.pathname,m=null;document.querySelectorAll('.lado nav a').forEach(function(a){{a.getAttribute('data-l').split(' ').forEach(function(l){{if(l==='/'?p==='/':p.indexOf(l)===0)m=a}})}});if(m)m.className='on'}})();</script>
 <header class="top"><div class="wrap"><a class="logo" href="/">IA Grátis <span>BR</span></a>
 <nav class="menu"><a class="esc" href="/#categorias">Categorias</a><a class="esc" href="/#todas">Todas as IAs</a><a href="/ferramentas/">🧰 Ferramentas</a><a class="esc" href="/guias/">Guias</a><a class="nv" id="nv" href="/novidades/" aria-label="Novidades">🆕<span class="tx"> Novidades</span><i></i></a><button class="inst" type="button" data-inst>📲 Instalar</button></nav></div></header>
 """
@@ -233,12 +237,13 @@ index = head("IA Grátis BR — as melhores inteligências artificiais grátis e
              f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>') + f"""
 <main class="wrap">
 <section class="hero">
+<img class="robo" src="/icone-512.png" alt="" width="150" height="150">
 <span class="pill">✨ Atualizado toda semana · {data_br(ULT['data'])}</span>
 <h1>Encontre a <span class="grad">IA grátis</span> perfeita pra você</h1>
 <p class="sub">{len(IAS)} inteligências artificiais gratuitas, organizadas por categoria, com tutorial passo a passo em português.</p>
 <label class="busca">🔎<input id="q" type="search" placeholder="O que você quer fazer? Ex: tirar fundo da foto" autocomplete="off"></label>
 <div class="legenda"><span>🟢 Dá pra usar bastante</span><span>🟡 Grátis, mas limitado</span></div>
-<div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div></div>
+<div class="stats"><div><b>{len(IAS)}</b>IAs grátis</div><div><b>{len(CATS)}</b>categorias</div><div><b>100%</b>em português</div><div class="pc"><b>Toda semana</b>IAs novas</div></div>
 </section>
 {bloco_escolha()}
 {INSTBOX}
