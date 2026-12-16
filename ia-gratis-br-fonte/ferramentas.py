@@ -11,6 +11,18 @@ EXTRA_CSS += r"""
 .qz .pg{font-size:13px;color:#b9b9cf}.qz h3{font-size:19px;margin:6px 0 4px}
 .alvo{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;line-height:1.7;padding:14px;border-radius:14px;background:#0e0e1a;border:1px solid #2a2a44;word-break:break-word;white-space:pre-wrap;user-select:none}
 .alvo .k{color:#34d399}.alvo .x{color:#fff;background:#b91c1c;border-radius:3px}.alvo .c{border-bottom:3px solid #67e8f9}.alvo .r{color:#6b6b88}
+.dedo{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#16162a;border:1px solid #2a2a44;font-size:15px}.dedo small{color:#a9a9c2}
+.tecl{margin-top:14px;padding:10px;border-radius:14px;background:#0b0b16;border:1px solid #23233a;user-select:none}
+.kr{display:flex;gap:4px;margin:4px 0;justify-content:center}
+.ky{flex:1 1 0;min-width:0;max-width:52px;height:38px;display:grid;place-items:center;border-radius:8px;background:#1c1c30;border:1px solid #2c2c48;border-bottom:4px solid #444;font:700 14px ui-monospace,Menlo,Consolas,monospace;color:#e5e5f5;transition:transform .08s}
+.ky.kw{max-width:70px;font-size:16px;color:#8a8aa3}.ky.ksp{max-width:340px;flex:6 1 0;font-family:inherit;font-size:12px;color:#8a8aa3}
+.ky.kh{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.ky.kon{background:#fff;color:#111;transform:translateY(-2px);box-shadow:0 0 0 3px #67e8f9}.ky.kerr{background:#dc2626;color:#fff;box-shadow:0 0 0 3px #fca5a5}
+.maos{display:flex;justify-content:center;gap:6px;margin-top:12px}.maos i{width:26px}
+.mf{width:30px;height:46px;border-radius:15px 15px 8px 8px;display:grid;place-items:center;font-weight:800;font-size:12px;color:#111;opacity:.35;transition:all .1s}.maos .mf:nth-child(5),.maos .mf:nth-child(7){height:34px;align-self:flex-end}.maos .mf:nth-child(1),.maos .mf:nth-child(11){height:36px;align-self:flex-end}
+.mf.mon{opacity:1;transform:translateY(-6px);box-shadow:0 0 14px currentColor}
+.legd{font-size:12.5px;color:#a9a9c2;margin-top:10px;line-height:1.9}.legd span{display:inline-block;width:12px;height:12px;border-radius:4px;margin:0 4px 0 8px;vertical-align:-1px}
+@media(max-width:520px){.kr{gap:2px}.ky{height:30px;font-size:11px;border-radius:6px;border-bottom-width:3px}.ky.kw{font-size:12px}.mf{width:22px;height:36px}.maos i{width:14px}}
 .dig{width:100%;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;padding:12px;border-radius:12px;border:1px solid #2a2a44;background:#0e0e1a;color:#fff;margin-top:10px;resize:none}
 .lic{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.lic button{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;border:1px solid #2a2a44;background:#16162a;color:#d6d6ea;cursor:pointer}.lic button.on{background:linear-gradient(90deg,#0891b2,#7c3aed);border-color:transparent;color:#fff;font-weight:800}.lic button.feito::after{content:" ✓";color:#34d399}
 .dres{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#0b1f26;border:1px solid #1f4b58}.dres.on{display:block}
@@ -214,9 +226,33 @@ function sv(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(x){}}
 var A=d.getElementById('alvo'),I=d.getElementById('dig'),R=d.getElementById('res'),bar=d.getElementById('lic');
 function botoes(){var s=ld();bar.innerHTML='';L.forEach(function(l,i){var b=d.createElement('button');b.type='button';b.textContent=l[0].split('. ')[0]+'. '+l[0].split('. ')[1];
 if(i===at)b.className='on';if(s[i])b.classList.add('feito');b.onclick=function(){abre(i)};bar.appendChild(b)})}
+var KB=[["'1234567890-=","⌫"],["⇥","qwertyuiop´["],["⇪","asdfghjklç~]","↵"],["⇧","\\zxcvbnm,.;/","⇧"],["␣"]];
+var FG={};("'1qaz\\".split('')).forEach(function(c){FG[c]=0});"2wsx".split('').forEach(function(c){FG[c]=1});"3edc".split('').forEach(function(c){FG[c]=2});"45rtfgvb".split('').forEach(function(c){FG[c]=3});
+"67yuhjnm".split('').forEach(function(c){FG[c]=6});"8ik,".split('').forEach(function(c){FG[c]=7});"9ol.".split('').forEach(function(c){FG[c]=8});"0-=p´[ç~];/".split('').forEach(function(c){FG[c]=9});FG['␣']=4;
+var DN=['Mindinho esquerdo','Anelar esquerdo','Médio esquerdo','Indicador esquerdo','Polegar','Polegar','Indicador direito','Médio direito','Anelar direito','Mindinho direito'];
+var DC=['#a855f7','#3b82f6','#22c55e','#eab308','#94a3b8','#94a3b8','#eab308','#22c55e','#3b82f6','#a855f7'];
+var SH={'!':'1','@':'2','#':'3','$':'4','%':'5','"':"'",'?':'/',':':';','_':'-','+':'=','<':',','>':'.','`':'´','^':'~'};
+var TK=d.getElementById('tecl'),MA=d.getElementById('maos'),DD=d.getElementById('dedo'),KEL={};
+KB.forEach(function(r){var row=d.createElement('div');row.className='kr';r.forEach(function(g){var arr=g.length>1&&g!=='⌫'&&g!=='⇥'&&g!=='⇪'&&g!=='↵'&&g!=='⇧'&&g!=='␣'?g.split(''):[g];
+arr.forEach(function(c){var k=d.createElement('span');k.className='ky'+(c.length&&('⌫⇥⇪↵⇧'.indexOf(c)>-1)?' kw':'')+(c==='␣'?' ksp':'');k.textContent=c==='␣'?'espaço':c.toUpperCase();
+var f=c==='⇧'?(r.indexOf(g)===0?0:9):(c==='⇥'||c==='⇪'?0:(c==='↵'||c==='⌫'?9:FG[c]));if(f!==undefined)k.style.borderBottomColor=DC[f];if(c==='f'||c==='j')k.classList.add('kh');
+var id=c==='⇧'?(r.indexOf(g)===0?'shl':'shr'):c;KEL[id]=k;row.appendChild(k)})});TK.appendChild(row)});
+DN.forEach(function(n,i){var s=d.createElement('span');s.className='mf';s.style.background=DC[i];s.title=n;s.textContent=['M','A','M','I','P','P','I','M','A','M'][i];MA.appendChild(s);if(i===4){var g=d.createElement('i');MA.appendChild(g)}});
+function teclas(ch){if(ch===undefined)return null;if(ch===' ')return{k:['␣'],t:'espaço'};var low=ch.toLowerCase(),ks=[],nm=ch;
+if(ch==='ç'||ch==='Ç'){ks=['ç']}else{var n=ch.normalize('NFD'),b=n[0],m=n.slice(1);if(m){var dk={'\u0303':'~','\u0301':'´','\u0300':'`','\u0302':'^'}[m];if(dk){var pre=SH[dk]?[SH[dk],'sh']:[dk];ks=ks.concat(pre)}low=b.toLowerCase();ch=b}
+ if(SH[ch]){ks.push(SH[ch]);ks.push('sh')}else{ks.push(low);if(ch!==low&&/[a-z]/i.test(ch))ks.push('sh')}}
+return{k:ks,t:nm}}
+var ULT=[];function kb(ch){ULT.forEach(function(k){k.classList.remove('kon','kerr')});ULT=[];[].forEach.call(MA.children,function(x){x.classList&&x.classList.remove('mon')});
+var t=teclas(ch);if(!t){DD.innerHTML='🎉 Terminou!';return}var fs=[],nomes=[];
+t.k.forEach(function(c){var base=c==='sh'?null:c;if(c==='sh'){var outra=FG[t.k[0]]!==undefined&&FG[t.k[0]]>=5?'shl':'shr';c=outra}var el=KEL[c];if(el){el.classList.add('kon');ULT.push(el)}
+ var f=c==='shl'?0:c==='shr'?9:FG[c];if(f!==undefined&&fs.indexOf(f)<0){fs.push(f);nomes.push(DN[f])}});
+fs.forEach(function(f){var el=MA.children[f>=5?f+1:f];if(el)el.classList.add('mon')});
+DD.innerHTML='👉 Próxima tecla: <b>'+(t.t===' '?'ESPAÇO':t.t.replace('<','&lt;'))+'</b> · use o <b style="color:'+DC[fs[0]]+'">'+nomes.join(' + ')+'</b>'+(t.k.length>1&&t.k.indexOf('sh')<0?' <small>(acento primeiro, depois a letra)</small>':'')}
+function erroK(){ULT.forEach(function(k){k.classList.add('kerr')})}
+
 function pinta(){var alvo=L[at][2],v=I.value,h='';for(var i=0;i<alvo.length;i++){var ch=alvo[i]==='<'?'&lt;':alvo[i];
 if(i<v.length)h+='<span class="'+(v[i]===alvo[i]?'k':'x')+'">'+ch+'</span>';else if(i===v.length)h+='<span class="c">'+ch+'</span>';else h+='<span class="r">'+ch+'</span>'}
-A.innerHTML=h}
+A.innerHTML=h;kb(alvo[v.length])}
 function stats(){var v=I.value,alvo=L[at][2],ok=0;for(var i=0;i<v.length;i++)if(v[i]===alvo[i])ok++;
 var min=t0?Math.max((Date.now()-t0)/60000,1/60):0,wpm=min?Math.round(ok/5/min):0,prec=v.length?Math.max(0,Math.round(100*(v.length-erros)/v.length)):100;
 d.getElementById('wpm').textContent=wpm;d.getElementById('prec').textContent=prec+'%';return{wpm:wpm,prec:prec}}
@@ -224,7 +260,7 @@ function abre(i){at=i;I.value='';ant='';t0=0;erros=0;fim=false;clearInterval(tim
 d.getElementById('dica').textContent=L[i][1];d.getElementById('titLic').textContent=L[i][0];var s=ld();d.getElementById('rec').textContent=s[i]?s[i]+' wpm':'—';
 pinta();stats();botoes()}
 I.addEventListener('input',function(){if(fim)return;var v=I.value,alvo=L[at][2];if(!t0&&v.length){t0=Date.now();timer=setInterval(stats,500)}
-if(v.length>ant.length){for(var j=ant.length;j<v.length;j++)if(v[j]!==alvo[j])erros++}ant=v;pinta();var s=stats();
+var errou=false;if(v.length>ant.length){for(var j=ant.length;j<v.length;j++)if(v[j]!==alvo[j]){erros++;errou=true}}ant=v;pinta();if(errou){var ex=alvo[v.length-1];kb(ex);erroK();setTimeout(function(){kb(alvo[I.value.length])},450)}var s=stats();
 if(v.length>=alvo.length){fim=true;clearInterval(timer);I.disabled=true;var st=ld(),novo=!st[at]||s.wpm>st[at];if(s.prec>=80&&novo){st[at]=s.wpm;sv(st);d.getElementById('rec').textContent=s.wpm+' wpm'}
 R.innerHTML='<b style="font-size:18px">'+(s.prec>=95?'🏆 Excelente!':s.prec>=80?'👏 Muito bem!':'💪 Quase lá!')+'</b><p style="margin-top:6px">Velocidade: <b>'+s.wpm+' palavras por minuto</b> · Precisão: <b>'+s.prec+'%</b>'+(s.prec>=80&&novo?' · 🎉 Novo recorde!':'')+'</p>'+(s.prec<80?'<p style="font-size:14px;color:#b9b9cf">Para contar como concluída, a precisão precisa ser de pelo menos 80%. Vá mais devagar.</p>':'')+'<div class="acoes"><button type="button" id="rep">🔁 Repetir</button>'+(at<L.length-1?'<button type="button" class="pri" id="prox">Próxima lição →</button>':'')+'</div>';
 R.classList.add('on');d.getElementById('rep').onclick=function(){abre(at);I.focus()};var p=d.getElementById('prox');if(p)p.onclick=function(){abre(at+1);I.focus()};
@@ -245,8 +281,12 @@ escreve("/digitacao/", head("Curso de digitação grátis online em português �
 <b id="titLic" style="font-size:17px"></b>
 <p id="dica" style="color:#b9b9cf;font-size:14px;margin:4px 0 10px"></p>
 <div class="streak"><div><b id="wpm">0</b><span>palavras/min</span></div><div><b id="prec">100%</b><span>precisão</span></div><div><b id="rec">—</b><span>seu recorde</span></div></div>
+<div class="dedo" id="dedo"></div>
 <div class="alvo" id="alvo"></div>
 <textarea class="dig" id="dig" rows="3" placeholder="Comece a digitar aqui o texto acima…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+<div class="tecl" id="tecl" aria-hidden="true"></div>
+<div class="maos" id="maos" aria-hidden="true"></div>
+<p class="legd"><span style="background:#a855f7"></span>Mindinho <span style="background:#3b82f6"></span>Anelar <span style="background:#22c55e"></span>Médio <span style="background:#eab308"></span>Indicador <span style="background:#94a3b8"></span>Polegar · As teclas <b>F</b> e <b>J</b> têm um risquinho: é onde ficam os indicadores.</p>
 <div class="dres" id="res"></div>
 </div>
 {AD.format('digitacao')}
