@@ -378,8 +378,10 @@ _upd = {
  "leonardo-ai": dict(gratis="O plano gratuito dá uma pequena quantidade de créditos (tokens) por dia — dá para algumas imagens e acaba rápido. As imagens do plano grátis ficam públicas."),
  "kling": dict(gratis="O plano gratuito dá créditos que renovam todo dia — o suficiente para poucos vídeos curtos por dia, com marca d’água e fila mais lenta. Não serve para uso comercial."),
  "suno": dict(destaque=0, gratis="No plano gratuito você cria e ouve músicas todos os dias com créditos, mas os downloads são muito limitados e não há direito de uso comercial."),
- "elevenmusic": dict(destaque=1, gratis="O plano gratuito permite criar várias músicas por dia e baixar algumas por dia. Pode usar comercialmente, desde que coloque o crédito “Made with ElevenMusic”."),
+ "elevenmusic": dict(destaque=0, gratis="O plano gratuito permite criar várias músicas por dia e baixar algumas por dia. Pode usar comercialmente, desde que coloque o crédito “Made with ElevenMusic”."),
  "qwen": dict(pop=1, resumo="Conversa, cria imagens e até vídeos de graça, sem assinatura.", sobre="O Qwen (Qwen Studio, do grupo Alibaba) é um assistente completo e gratuito: conversa, pesquisa, lê arquivos, cria imagens, edita fotos e gera vídeos curtos — recursos que outros cobram.", gratis="É gratuito, sem plano pago para o público. Em horários de muito uso, a geração de vídeo pode demorar.", passos=["Acesse chat.qwen.ai ou baixe o app Qwen.", "Entre com e-mail ou Google.", "Para imagem ou vídeo, escolha a opção no menu da caixa de mensagem.", "Descreva o que quer (ou envie uma foto para animar) e aguarde."]),
+ "chatgpt": dict(gratis="A versão gratuita dá acesso a um modelo recente, com um limite de mensagens que é renovado depois de algumas horas. Quando o limite acaba, ele passa para um modelo mais simples até liberar de novo. Desde dezembro de 2026, o modo de voz (Live 1.2) com 15 vozes novas também está no grátis, só com áudio — vídeo e compartilhar a tela são do plano pago."),
+ "claude": dict(destaque=1, gratis="O plano gratuito permite usar o Claude todos os dias com limite de mensagens, que é renovado depois de algumas horas. Dá para enviar arquivos e imagens. Desde dezembro de 2026, o grátis também cria planilhas e quadros (Sheets e Whiteboards, ainda em teste), além de documentos e slides."),
  "meta-ai": dict(gratis="É gratuita e já vem no WhatsApp, Instagram e Facebook no Brasil. As imagens criadas saem com marca d’água."),
 }
 for _ia in IAS:
@@ -389,6 +391,11 @@ for _ia in IAS:
 # ---- novidades da semana (a mais nova primeiro) ----
 # tipo: "novo" (entrou no site), "melhorou", "mudou", "saiu" (saiu da lista), "site" (novidade do próprio site)
 NOVIDADES = [
+ dict(data="2026-12-21", titulo="O que mudou nas IAs grátis — 21 de dezembro", itens=[
+  ("melhorou", "Claude agora faz planilhas e quadros no grátis", "claude", "Os recursos Sheets (planilhas) e Whiteboards (quadros com caixas, setas e notas), que eram só do plano pago, foram liberados no plano gratuito. Ainda estão em teste. É a nossa IA da semana."),
+  ("melhorou", "ChatGPT ganhou voz nova e 15 vozes no grátis", "chatgpt", "O novo modo de voz (Live 1.2) chegou para quem usa de graça, com 15 vozes novas para conversar falando. No grátis é só áudio; vídeo e compartilhar a tela ficam para o plano pago."),
+  ("mudou", "Agente do Gemini é grátis, mas ainda não chegou ao Brasil", "gemini", "O Google lançou de graça um agente que faz tarefas por você no app Gemini, por enquanto só nos EUA, Canadá, Austrália e Coreia do Sul. A previsão é chegar a mais países no começo de 2027."),
+ ]),
  dict(data="2026-12-14", titulo="O que mudou nas IAs grátis — 14 de dezembro", itens=[
   ("novo", "Google Flow entrou na lista", "google-flow", "O estúdio de vídeo do Google dá 50 créditos grátis por dia para criar clipes com a IA Veo, sem assinatura. Funciona no Brasil, para maiores de 18 anos."),
   ("melhorou", "Gemini ganhou o Nano Banana 3, grátis", "gemini", "O novo modelo de imagem do Google faz edições mais precisas, fundo transparente e estilos prontos. Liberado para todos os usuários do Gemini com 18 anos ou mais, com limite de uso."),
